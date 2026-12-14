@@ -1,14 +1,15 @@
-**Prism for Codex · alpha.11**
+**Prism for Codex · alpha.12**
 
 - [Home](Home)
 - [Illustrated Installation and Tour](Illustrated-Guide)
-- [Install Prism alpha.11](Standalone)
+- [Install Prism alpha.12](Standalone)
 - [Daily Use and Updates](Daily-Use)
 - [Check for Updates](Updates)
 - [Usage and Controls](Usage)
 - [Toolbar: Move and Minimize](Toolbar)
 - [Pixel Cat and Clawd](Pixel-Companions)
 - [Usage Statistics and Prices](Usage-Statistics)
+- [Automatic Official Prices](Price-Sync)
 - [Live Screenshots](Screenshots)
 - [Wallpapers and History](Wallpapers)
 - [Features](Features)

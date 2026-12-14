@@ -61,6 +61,14 @@ async function main() {
     assert.match(await page.locator('.pl-usage-pricing').innerText(), /2026-12-08/);
     assert.match(await page.locator('.pl-usage-pricing').innerText(), /未计价模型：unpriced-model/);
     assert.equal(await page.locator('.pl-usage-pricing a').getAttribute('href'), 'https://developers.openai.com/api/docs/pricing');
+    for (const [status, message] of [['ready', '已同步价格表'], ['partial', '价格表暂不可达'], ['offline', '保留上次有效价']]) {
+      await page.evaluate(status => { window.data.officialPricing = { verifiedAt: '2026-12-14', bundledAt: '2026-12-14', automatic: true,
+        checkedAt: '2026-12-14T06:00:00Z', status, modelCount: 7 }; }, status);
+      await page.getByRole('button', { name: '刷新用量统计', exact: true }).click();
+      await page.waitForFunction(message => document.querySelector('.pl-usage-pricing')?.textContent.includes(message), message);
+      assert.match(await page.locator('.pl-usage-pricing').innerText(), /2026-12-14.*7 个在线条目/);
+      assert.equal(await detailCost.innerText(), '$3.25');
+    }
     assert.deepEqual(await page.locator('.pl-usage-daily tbody th').allTextContents(), ['2026-12-08', '2026-12-05', '2026-12-04', '2026-12-03']);
     assert.equal(await page.locator('[data-usage-date="2026-12-04"] td').last().innerText(), '$1.25（已知部分）');
     assert.equal(await page.locator('[data-usage-date="2026-12-05"] td').last().innerText(), '--');

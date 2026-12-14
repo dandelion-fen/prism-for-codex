@@ -1,5 +1,7 @@
 # 给 Codex 换上喜欢的样子：Prism for Codex 安装指南
 
+> **新版提示：alpha.12 已加入 GPT-6.3 Astra 官方参考价与自动同步。**文中 alpha.11 截图保留原始状态；新版下载见 [alpha.12](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.12)，自动价格说明见 [Price Sync](wiki/Price-Sync.md)。
+
 每天都在用 Codex，工作区也可以更合自己的心意。
 
 [![Prism 工作区全景：壁纸、用量概览、快捷栏与叠放伙伴](images/windows-live-prism-overview-20261211-preview.webp)](images/windows-live-prism-overview-20261211.png)
@@ -12,11 +14,11 @@
 
 **项目地址：** [Prism for Codex](https://github.com/dandelion-fen/prism-for-codex)
 
-**版本下载：** [0.9.0-alpha.11 Windows x64 便携版](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.11)
+**版本下载：** [0.9.0-alpha.12 Windows x64 便携版](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.12)
 
 **完整文档：** [项目 Wiki](https://github.com/dandelion-fen/prism-for-codex/wiki)
 
-> 本文按 **0.9.0-alpha.11** 编写，更新于 **2026 年 12 月 11 日**，配图由项目作者提供，保留原始画面。下载入口截图仍显示当时的 **alpha.10**，用量面板截图显示 **alpha.11**；截图中的用量、费用和壁纸记录数均为拍摄时的本地状态。实际安装请按本文下载 alpha.11，后续版本可到 [Releases](https://github.com/dandelion-fen/prism-for-codex/releases) 查看。
+> 本文安装指引更新至 **0.9.0-alpha.12**，更新于 **2026 年 12 月 14 日**，配图由项目作者提供，保留原始画面。下载入口截图仍显示当时的 **alpha.10**，用量面板截图显示 **alpha.11**；截图中的用量、费用和壁纸记录数均为拍摄时的本地状态。实际安装请按本文下载 alpha.12，后续版本可到 [Releases](https://github.com/dandelion-fen/prism-for-codex/releases) 查看。
 
 网页配图使用轻量预览，点击图片可查看未修改的原始 PNG。[English illustrated guide](wiki/Illustrated-Guide.md)。
 
@@ -44,12 +46,12 @@ Prism 当前仍是非官方的 **Alpha 预览版**。已验证的参考环境为
 
 [![项目首页中的下载入口，红框标出“下载 alpha.10”链接](images/install-download-entry-20261211-preview.webp)](images/install-download-entry-20261211.png)
 
-*图 1：下载入口的位置示意。截图来自 alpha.10，本文对应的版本为 alpha.11。*
+*图 1：下载入口的位置示意。截图来自 alpha.10，本文安装版本为 alpha.12。*
 
-也可以直接进入 **[alpha.11 发布页](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.11)**，展开 **Assets**，选择下面这个文件：
+也可以直接进入 **[alpha.12 发布页](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.12)**，展开 **Assets**，选择下面这个文件：
 
 ```text
-Prism-Standalone-0.9.0-alpha.11-win-x64.zip
+Prism-Standalone-0.9.0-alpha.12-win-x64.zip
 ```
 
 这是可以解压后运行的 Windows 便携包。名称中带 **Source** 的压缩包，以及 GitHub 自动生成的 **Source code**，用于获取源码；普通安装请选择上面带 **win-x64** 的文件。
@@ -104,7 +106,7 @@ prism_codex/
 
 看到以下状态，就可以开始使用了：
 
-1. Prism 控制窗口显示 **0.9.0-alpha.11**。
+1. Prism 控制窗口显示 **0.9.0-alpha.12**。
 2. 连接状态显示 **已连接 Codex**。
 3. Codex 页面出现 Prism 的调色盘、用量统计、随机壁纸等快捷入口，点击后能够打开相应面板。
 

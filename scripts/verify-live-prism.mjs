@@ -17,7 +17,7 @@ try {
     return result.result?.value;
   };
   const initial = await evaluate('({version:globalThis.__prismStandalone?.version,hasUsageButton:!!document.querySelector(".pl-usage-open")})');
-  assert.equal(initial.version, '0.9.0-alpha.11'); assert.equal(initial.hasUsageButton, true);
+  assert.equal(initial.version, '0.9.0-alpha.12'); assert.equal(initial.hasUsageButton, true);
   await evaluate('document.querySelector(".pl-usage-open").click()');
   let state;
   for (let attempt = 0; attempt < 40; attempt++) {
@@ -25,7 +25,7 @@ try {
       const metrics=[...root.querySelectorAll('.pl-usage-metric-value')];return {
         version:root.querySelector('.pl-usage-build')?.textContent,
         hasOfficialSource:!!root.querySelector('.pl-usage-pricing a'),
-        hasVerifiedDate:root.querySelector('.pl-usage-pricing')?.textContent.includes('2026-12-08'),
+        hasVerifiedDate:root.querySelector('.pl-usage-pricing')?.textContent.includes('2026-12-14'),
         hasEstimatedCost:!!metrics[2]?.textContent && metrics[2].textContent!=='--',
         recordedDays:root.querySelectorAll('.pl-usage-daily tbody tr').length,
         hasHistoricalCost:[...root.querySelectorAll('.pl-usage-daily tbody tr')].some(row=>row.dataset.usageDate!=='2026-12-08'&&row.querySelector('td:last-child')?.textContent!=='--'),

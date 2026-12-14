@@ -2,7 +2,7 @@
 
 ## Check the running version
 
-The native window and statistics dialog should show **0.9.0-alpha.11**. If an older version appears, click **退出 Prism**, update all desktop/Start-menu/pinned shortcuts and open the current EXE. X only hides the window in the tray.
+The native window and statistics dialog should show **0.9.0-alpha.12**. If an older version appears, click **退出 Prism**, update all desktop/Start-menu/pinned shortcuts and open the current EXE. X only hides the window in the tray.
 
 ## Startup and connection
 
@@ -25,7 +25,7 @@ Open **Prism 用量统计** and choose the intended date range and model. Refres
 - A streamed response can be ahead of the persisted usage events.
 - Missing Today/model records show **--**, not an assumed zero.
 - Historical missing cumulative baselines remain partial. Refresh cannot reconstruct missing events.
-- The six bundled official price entries work without an imported catalog.
+- The seven bundled official price entries, including GPT-6.3 Astra, work offline without an imported catalog. Check the sync status or click **同步参考价** for new exact-ID entries; see [automatic prices](Price-Sync.md).
 - Mixed pricing shows **已知参考费用** and excludes separately listed unpriced IDs.
 - The **每日用量与参考费用** table contains recorded dates newest first. Use **较早记录** to navigate earlier pages.
 

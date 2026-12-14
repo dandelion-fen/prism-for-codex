@@ -546,7 +546,7 @@ export function activate({ api, onCleanup, node, usageSource, wallpaperSource, n
       reset.append(element("span", "", "恢复默认外观"));
       config.append(row, reset);
       const pause = section("运行状态"); pause.append(toggle("paused", "暂停全部视觉效果"));
-      const about = section("Prism for Codex 0.9.0-alpha.11");
+      const about = section("Prism for Codex 0.9.0-alpha.12");
       about.append(element("p", "pl-about", "Unofficial Codex port · GPL-3.0-only"));
       const credit = element("a", "pl-credit", "Obsidian Prism · RMvdesi");
       credit.href = "https://github.com/RMvdesi/obsidian-prism";

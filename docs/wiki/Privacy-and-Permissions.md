@@ -20,7 +20,9 @@ Confirmed installation uses a bundled local PowerShell worker to verify/extract 
 
 ## Reference prices
 
-The official Standard reference snapshot is bundled and requires no network price request or account lookup. Optional local rates remain in **pricing.json**. Existing local files are preserved. Unknown model IDs remain separately unpriced; reference estimates are not account balances or provider invoices.
+The bundled Standard reference fallback works offline. Alpha.12 schedules startup/daily checks of fixed public official pricing pages, OpenAI news RSS and supported model announcements; **同步参考价** can force a check. Official servers see ordinary requests/IP address and a pricing user-agent. No API key, account/relay setting, chat, usage total or locally used model list is sent. Source text is parsed as data; scripts are never executed.
+
+Validated official entries are staged into **official-prices-v1.json**, with per-model source, date and source hash. Offline or unsupported sources retain the last valid data and bundled fallback. Optional local supplements remain in the preserved **pricing.json**. Unknown model IDs remain separately unpriced; estimates are not balances or invoices. [Discovery rules and limits](Price-Sync.md).
 
 ## Native appearance synchronization
 

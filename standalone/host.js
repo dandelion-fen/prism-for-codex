@@ -6,16 +6,29 @@ import { createNativeUsage, defaultDataDir } from './native-usage.js';
 import { allowedTarget, attachRenderer } from './injector.js';
 import { importExistingPrices } from './pricing.js';
 import { OFFICIAL_PRICE_DATE } from './official-prices.js';
+import { createOfficialPriceSync } from './price-sync.js';
 import { createUpdater, acknowledgeUpdate } from './updates.js';
 
 const root = path.dirname(process.argv[1]);
-const usage = createNativeUsage();
 const sessions = new Map();
 let endpoint = '', enabled = true, scanning = false, exiting = false, polling = false, connecting = false;
 const lifecycle = new AbortController();
+const priceSync = createOfficialPriceSync({ dataDir: defaultDataDir(), signal: lifecycle.signal });
+const usage = createNativeUsage({ priceSync });
 const status = (kind, message, details = {}) => console.log(JSON.stringify({ kind, message, ...details }));
 const option = name => { const index = process.argv.indexOf(name); return index >= 0 ? process.argv[index + 1] : ''; };
 let updater, updating = false;
+
+async function syncPrices(force = false) {
+  try {
+    const result = await priceSync.check({ force });
+    await scan();
+    const message = result.status === 'ready' ? `官方参考价已同步（${result.modelCount} 个在线条目），已触发历史费用重算。`
+      : result.status === 'partial' ? `已核实 ${result.modelCount} 个官方发布价格；价格表暂不可达，其余模型沿用已有参考价。`
+      : '官方价格同步暂不可用，继续使用上次有效数据和内置参考价。';
+    status('prices', message);
+  } catch { if (!exiting) status('prices', '官方价格同步未完成，已保留现有参考价。'); }
+}
 
 async function scan() {
   if (scanning) return;
@@ -103,11 +116,14 @@ async function main() {
     if (await importExistingPrices({dataDir:defaultDataDir(),onlyIfEmpty:true})) status('prices','已迁移已有本地参考价，后续由 Prism 自己保存。');
   } catch { /* Optional migration never blocks token collection. */ }
   if (process.argv.includes('--scan')) { await scan(); return; }
-  status('prices', `已内置官方标准参考价（${OFFICIAL_PRICE_DATE} 核对），历史用量同步估算。`);
+  if (process.argv.includes('--sync-prices')) { await syncPrices(true); return; }
+  await priceSync.getCatalog();
+  status('prices', `内置参考价已更新至 ${OFFICIAL_PRICE_DATE}（含 GPT-6.3 Astra）；后台每天检查官方更新。`);
   assets = { javascript: await readFile(path.join(root, 'renderer.js'), 'utf8'), css: await readFile(path.join(root, 'renderer.css'), 'utf8') };
   status('starting', 'Prism 已启动，正在准备本地采集与连接。');
   const pollTimer = setInterval(() => void poll(), 2500);
   const scanTimer = setInterval(() => void scan(), 30000);
+  const priceTimer = setInterval(() => void syncPrices(), 60 * 60 * 1000);
   const input = createInterface({ input: process.stdin });
   const build = JSON.parse(await readFile(path.join(path.dirname(root), 'BUILD-INFO.json'), 'utf8'));
   updater = createUpdater({ root: path.dirname(root), dataDir: defaultDataDir(), version: build.version,
@@ -135,6 +151,7 @@ async function main() {
       } finally { updating = false; }
     }
     else if (value.action === 'scan') await scan();
+    else if (value.action === 'sync-prices') await syncPrices(true);
     else if (value.action === 'connect') await connect();
     else if (value.action === 'import-prices') {
       try { status('prices',await importExistingPrices({dataDir:defaultDataDir()}) ? '已有本地参考价已导入。' : '未找到可导入的参考价。'); await scan(); }
@@ -145,10 +162,11 @@ async function main() {
   });
   async function quit() {
     if (exiting) return;
-    exiting = true; lifecycle.abort(); clearInterval(pollTimer); clearInterval(scanTimer); clearTimeout(updateTimer); input.close(); await disconnect(); process.exit(0);
+    exiting = true; lifecycle.abort(); clearInterval(pollTimer); clearInterval(scanTimer); clearInterval(priceTimer); clearTimeout(updateTimer); clearTimeout(priceStartTimer); input.close(); await disconnect(); process.exit(0);
   }
   input.on('close', () => void quit());
   process.on('SIGINT', () => void quit()); process.on('SIGTERM', () => void quit());
+  const priceStartTimer = setTimeout(() => void syncPrices(), 8000);
   await scan();
   if (!exiting) await connect();
   if (!exiting) updateTimer = setTimeout(() => void updater.check(), 5000);

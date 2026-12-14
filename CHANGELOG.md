@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0-alpha.12 — GPT-6.3 Astra and automatic official prices — 2026-12-14
+
+- Add exact-ID gpt-6.3-astra at $8 input / $0.40 cached input / $40 output per million tokens, verified from the official announcement; preserve older entries' original verification dates.
+- Add startup/daily official Standard table and RSS-announcement discovery, validated exact-ID cache, manual native/tray sync and last-valid fallback without overwriting user supplements.
+- Recalculate retained historical tokens after successful price updates without restarting Codex. Show ready/partial/offline status and last successful check in the usage panel.
+- Preserve table-price precedence over older announcement evidence; bound requests, parse as data and hold ambiguous/extreme changes. Unknown and unsupported models remain unpriced.
+- Add parser/scheduler/cache regressions, historical repricing checks and browser status coverage. The legacy local import remains available in the tray.
+
 ## 0.9.0-alpha.11 — Native window button contrast — 2026-12-11
 
 - Synchronize Codex native appearance with explicit Prism dark/light palettes on the verified Windows host so minimize/maximize/close symbols remain readable.

@@ -1,10 +1,10 @@
 # Usage Statistics and Official Reference Costs
 
-**Current version: 0.9.0-alpha.11 standalone. Reference costs are calculated locally.**
+**Current version: 0.9.0-alpha.12 standalone. Reference costs are calculated locally.**
 
 ## Open the correct version
 
-Open the chart icon **Prism 用量统计** or the homepage **打开详细用量统计** button. Confirm **0.9.0-alpha.11** in the dialog title area. If it shows an older version, exit old Prism and correct all shortcuts before reopening.
+Open the chart icon **Prism 用量统计** or the homepage **打开详细用量统计** button. Confirm **0.9.0-alpha.12** in the dialog title area. If it shows an older version, exit old Prism and correct all shortcuts before reopening.
 
 ## Choose a range and model
 
@@ -28,10 +28,11 @@ Read the top cards as selected-range tokens, cached-input share and the known re
 
 ## Official prices
 
-Prism embeds a manually verified **2026-12-08**, **Standard / short-context** snapshot for these exact models:
+The **2026-12-14** bundled fallback adds GPT-6.3 Astra; the six earlier models retain their **2026-12-08** verification dates. Rates are Standard / short-context reference estimates:
 
 | Model | Input | Cached input | Output |
 | --- | ---: | ---: | ---: |
+| gpt-6.3-astra | $8 | $0.40 | $40 |
 | gpt-6.2-astra | $8 | $0.40 | $40 |
 | gpt-6.2-sol | $2 | $0.10 | $10 |
 | gpt-6-astra | $10 | $1 | $50 |
@@ -41,11 +42,11 @@ Prism embeds a manually verified **2026-12-08**, **Standard / short-context** sn
 
 Units: **USD per million text tokens**. Sources and verification record: [official reference prices](https://github.com/dandelion-fen/prism-for-codex/blob/main/docs/OFFICIAL-REFERENCE-PRICES.md), [OpenAI pricing](https://developers.openai.com/api/docs/pricing).
 
-These entries take priority over old imported values. They work with no local catalog, network price fetch or account API. Other model IDs can use optional local rates from **数据目录 → pricing.json**. **导入参考价** can supplement these from a compatible existing catalog. Built-in resolution preserves existing local files.
+Validated synchronized official entries take precedence over the bundled fallback and optional local supplements. The fallback works offline without an API key. Other exact model IDs can use rates from **数据目录 → pricing.json**; tray **导入已有本地参考价** can supplement them. The user's local file is preserved. GPT-6.3 prices and its exact ID were verified against the [official announcement](https://openai.com/index/introducing-gpt-6-3-astra/).
 
 Calculation: **((input − cached input) × input rate + cached input × cached rate + output × output rate) / 1,000,000**. Cached input is counted once; reasoning is already included in output.
 
-This is a current-price reference estimate for recorded tokens, not a reconstruction of past invoices. Daily aggregates do not reveal all actual speed tiers, long-context premiums, cache writes, regional processing or tool fees. The bundled snapshot is not automatically refreshed online.
+This is a current-price reference estimate for recorded tokens, not a reconstruction of past invoices. Daily aggregates do not reveal all actual speed tiers, long-context premiums, cache writes, regional processing or tool fees. Startup/daily checks and **同步参考价** can add supported official entries without restarting Codex. The usage panel distinguishes complete-table, partial-announcement and offline states; old per-entry verification dates remain intact. [Automatic official prices](Price-Sync.md).
 
 ## Unknown and partial prices
 

@@ -14,11 +14,11 @@ Open **Prism.exe**, or a shortcut to its current location. Prism attempts to lau
 
 ## Why did I keep opening an old version?
 
-A new ZIP does not replace a running instance or every shortcut. Click **退出 Prism**, update desktop/Start-menu/pinned links to the new EXE, and check **0.9.0-alpha.11** in the control window and statistics dialog. X only hides Prism in the tray.
+A new ZIP does not replace a running instance or every shortcut. Click **退出 Prism**, update desktop/Start-menu/pinned links to the new EXE, and check **0.9.0-alpha.12** in the control window and statistics dialog. X only hides Prism in the tray.
 
 ## Why is a historical reference cost partial?
 
-Prism keeps known costs visible and lists unpriced model IDs. Six built-in entries use official Standard / short-context rates verified **2026-12-08**. **codex-auto-review** has no verified independent public rate in this snapshot. Daily history and date/model filters show earlier recorded costs. See [Usage Statistics](Usage-Statistics.md).
+Prism keeps known costs visible and lists unpriced model IDs. Seven bundled entries include GPT-6.3 Astra verified **2026-12-14**; older entries retain their December 8 dates. Startup/daily official-source discovery and **同步参考价** apply validated updates; failed checks preserve existing prices. See [automatic pricing](Price-Sync.md). **codex-auto-review** has no verified independent public rate in this snapshot. Daily history and date/model filters show earlier recorded costs. See [Usage Statistics](Usage-Statistics.md).
 
 ## Does Prism need an API key?
 

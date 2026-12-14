@@ -1,5 +1,7 @@
 # Using Prism
 
+For alpha.12 price discovery and the **同步参考价** control, see [Automatic Official Prices](Price-Sync.md).
+
 Start with [Installation](Installation.md), then [Daily Use](Daily-Use.md). Once Prism is connected, the controls below customize the workspace and settings save automatically.
 
 **Panel navigation:** choose a tab on the left, then scroll **inside the middle settings column** to reach controls below the visible area. The appearance, background-layout, message-export, and configuration sections can extend beyond the first screen.

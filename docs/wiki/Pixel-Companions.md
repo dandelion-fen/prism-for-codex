@@ -1,6 +1,6 @@
 # Pixel Companions — Little Cat and Clawd
 
-**Available since Prism 0.9.0-alpha.9; current release: alpha.11.** A purple cat and orange Clawd sit above the Codex composer, with independent dragging, head stacking and seasonal decorations. No extra extension, image download or API key is needed.
+**Available since Prism 0.9.0-alpha.9; current release: alpha.12.** A purple cat and orange Clawd sit above the Codex composer, with independent dragging, head stacking and seasonal decorations. No extra extension, image download or API key is needed.
 
 [![Actual pixel cat and Clawd sitting side by side](../images/windows-live-prism-companions-20261211-preview.webp)](../images/windows-live-prism-companions-20261211.png)
 
@@ -64,7 +64,7 @@ The lower companion's winter hat yields to a rider so it does not overlap the st
 - Hidden pages, visual pause, missing or clipped composers, and open settings/dialogs temporarily hide companions and decorations.
 - Navigation, scroll and resize reattach them to the visible main/new-chat composer. Input, send, attachment and model controls remain available.
 
-If controls are missing, confirm **0.9.0-alpha.11** in the Prism window and usage dialog. Extracting a ZIP does not replace an older running instance. Exit the old Prism through **退出 Prism**, open the new EXE and correct old shortcuts. From alpha.8 onward the confirmed in-app updater retains the installation path. A future Codex layout change can require an adapter update.
+If controls are missing, confirm **0.9.0-alpha.12** in the Prism window and usage dialog. Extracting a ZIP does not replace an older running instance. Exit the old Prism through **退出 Prism**, open the new EXE and correct old shortcuts. From alpha.8 onward the confirmed in-app updater retains the installation path. A future Codex layout change can require an adapter update.
 
 ## Source and local behavior
 

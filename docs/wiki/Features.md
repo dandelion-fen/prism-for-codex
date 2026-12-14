@@ -6,7 +6,7 @@
 | Toolbar | Dedicated drag handle, minimized entry, saved position/state, keyboard movement and reset | Auto narrow-home flow before manual placement; native titlebar area excluded |
 | Native dashboard | Dark card layout, custom title bar, activity toggle, version label and original Prism icon | X hides to tray; exit fully before upgrading |
 | In-app updates | Startup/manual check, explicit download/restart confirmation, verified portable swap and rollback | Windows x64; public alpha releases included; save work before confirming Codex restart |
-| Reference costs | Six verified official Standard entries, partial known subtotals and daily cost history | Current-price reference estimate; unsupported IDs remain unpriced |
+| Reference costs | Seven bundled official Standard entries plus validated synchronized prices, partial known subtotals and daily cost history | Current-price reference estimate; unsupported IDs remain unpriced |
 | Native collection | Incremental local token events, 30-second/start/manual scans and fork deduplication | Standalone only; missing historic baselines remain partial; no account or billing API |
 | Palettes | Four upstream-derived palettes plus automatic mode | Native host structure and fonts differ from Antigravity; no pixel-identical claim |
 | Materials | Facets, glass, highlights, graphite controls, configurable opacity/blur | Selectors can require updates after a Codex release |
@@ -21,6 +21,7 @@
 | Random history | Hover/arrow expansion, persistent thumbnails, click to restore offline | Recent 30 distinct pictures / 64 MiB; oldest evicted, original local image backed up separately |
 | Inline usage | New-chat overview, six metrics, Today/model/date filters, 364-day heatmap | Prism collects recorded local events; yearly heatmap stays historical when Today is selected |
 | Detailed usage | Today/date/model filters, daily token/cost table with pagination, trends, heatmap, model table and cache ratio | No request timing, account quota, or provider-bill data; no zero is invented for a missing Today record |
+| Automatic official prices | Startup/daily discovery, manual sync, exact-ID validation and cached fallback | Official access/layout restrictions can leave partial or offline status; no guessed prices |
 | Message tools | Literal search, jump, Markdown export | Currently loaded visible user/assistant messages only |
 | Configuration | Local persistence, import/export, defaults, pause | Configuration export does not include wallpaper pixels |
 
@@ -59,3 +60,5 @@ It does not replace Codex's send, attachment, permission, branch, or model-selec
 For source-by-source attribution and earlier validation notes, see `PORTING.md`, `NOTICE`, and `LOCAL_NOTICES.md` in the main repository. Historical preview tests are separate from live-client acceptance.
 
 - **0.9.0-alpha.11:** native Windows caption theme synchronization for the verified host, optional control, prior-setting restoration, reload recovery and same-origin multi-window coordination.
+
+- **0.9.0-alpha.12:** GPT-6.3 Astra reference prices and validated startup/daily official-source discovery with manual sync, last-valid cache and historical repricing.

@@ -1,4 +1,4 @@
-# Install Prism Standalone 0.9.0-alpha.11
+# Install Prism Standalone 0.9.0-alpha.12
 
 **Windows x64 preview. Codex is the only external application required.** Prism includes its own runtime, loader, tray app and native statistics collector. Open the extracted EXE; the runtime is included.
 
@@ -6,10 +6,10 @@
 
 Follow the [illustrated installation and feature tour](Illustrated-Guide.md) for all ten new screenshots.
 
-Open the [alpha.11 release](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.11) and download:
+Open the [alpha.11 release](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.12) and download:
 
-- **Prism-Standalone-0.9.0-alpha.11-win-x64.zip** — runnable folder, runtime, English/Chinese guides, legal notices and corresponding source.
-- **Prism-Standalone-0.9.0-alpha.11-win-x64.zip.sha256** — checksum for that ZIP.
+- **Prism-Standalone-0.9.0-alpha.12-win-x64.zip** — runnable folder, runtime, English/Chinese guides, legal notices and corresponding source.
+- **Prism-Standalone-0.9.0-alpha.12-win-x64.zip.sha256** — checksum for that ZIP.
 
 Choose the runnable **win-x64.zip**, rather than **Source** or GitHub's automatic **Source code** archive.
 
@@ -41,7 +41,7 @@ Open the extracted **Prism.exe**.
 
 New launches use **127.0.0.1:9346**. An existing **9335** connection is reused only after checking listener ownership. Routine connection does not force-close your active chat. The separate [update action](Updates.md) restarts Prism/Codex only after native confirmation.
 
-Confirm **0.9.0-alpha.11**, **已连接 Codex**, and working palette/chart/shuffle buttons in Codex.
+Confirm **0.9.0-alpha.12**, **已连接 Codex**, and working palette/chart/shuffle buttons in Codex.
 
 ![Current control center](../images/standalone-control-center.png)
 
@@ -55,7 +55,8 @@ Confirm **0.9.0-alpha.11**, **已连接 Codex**, and working palette/chart/shuff
 | **暂停增强 / 恢复增强** | Remove/restore the Codex enhancement; collector remains |
 | **刷新** | Scan local usage events now |
 | **数据目录** | Open Prism's numeric index and optional local prices |
-| **导入参考价** | Supplement other models from an existing local numeric catalog |
+| **同步参考价** | Check official sources now and apply validated prices |
+| Tray: **导入已有本地参考价** | Supplement other exact models from a local catalog |
 | **使用说明** | Open the bundled guide |
 | **活动记录 / 收起记录** | Expand/collapse unique activity events |
 | **退出 Prism** | Stop Prism and remove its enhancement, leaving Codex running |
@@ -72,7 +73,7 @@ Prism scans token-count/model metadata under **CODEX_HOME/sessions** and **archi
 
 Open **Prism 用量统计** in Codex. Choose Today/7/30/90/all dates and a model. **每日用量与参考费用** shows recorded dates newest first; **较早记录** opens earlier pages after 30 dates. The homepage overview also has Today/7/30/all filters.
 
-The bundled official **Standard / short-context** price snapshot was verified **2026-12-08** for **gpt-6.2-astra, gpt-6.2-sol, gpt-6-astra, gpt-6.1-sol, gpt-5.6-sol and gpt-5.5**. It is used before old local rates, without an API key or network price fetch. The detailed panel displays its build version, source link and price date.
+The fallback adds **gpt-6.3-astra** ($8 / $0.40 / $40 per million input/cached-input/output tokens), verified **2026-12-14** from the official announcement. The older **2026-12-08** entries cover **gpt-6.2-astra, gpt-6.2-sol, gpt-6-astra, gpt-6.1-sol, gpt-5.6-sol and gpt-5.5**. Validated synchronized official entries take precedence over the bundled fallback and local supplements. The fallback works offline without an API key. The detailed panel displays its build version, source link and price date.
 
 ![Daily costs and pricing source](../images/standalone-history-costs.png)
 
@@ -80,9 +81,9 @@ The bundled official **Standard / short-context** price snapshot was verified **
 
 Mixed pricing shows **已知参考费用**, excluding unpriced usage. Partial day/model rows show **已知部分**; wholly unknown costs show **--**; known zero costs show **$0.00**. **codex-auto-review** has no verified standalone public price in this snapshot and stays separately unpriced.
 
-Other exact models can use optional rates in **pricing.json**, or **导入参考价**. Existing local price files are preserved. Rates are USD per million tokens, with cached input included in input and reasoning included in output.
+Other exact models can use optional rates in **pricing.json**, or tray **导入已有本地参考价**. Existing local price files are preserved. Rates are USD per million tokens, with cached input included in input and reasoning included in output.
 
-Historical usage uses the current reference snapshot. This does not reconstruct historical rates, actual speed tiers, long-context premiums, cache-write quantities, tools, regional processing or relay invoices. Price updates are bundled, not automatically fetched. See [official price provenance](https://github.com/dandelion-fen/prism-for-codex/blob/main/docs/OFFICIAL-REFERENCE-PRICES.md).
+Historical usage uses the current reference snapshot. This does not reconstruct historical rates, actual speed tiers, long-context premiums, cache-write quantities, tools, regional processing or relay invoices. Startup/daily background checks and **同步参考价** discover supported official updates; network or parser failures retain prior prices. See [automatic synchronization](Price-Sync.md). See [official price provenance](https://github.com/dandelion-fen/prism-for-codex/blob/main/docs/OFFICIAL-REFERENCE-PRICES.md).
 
 ## Data and completeness
 

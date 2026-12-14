@@ -37,6 +37,7 @@ export function normalizeSnapshot(input) {
       knownModels.add(model);
       models.push({ model, inputTokens, cachedInputTokens, outputTokens,
         totalTokens: inputTokens + outputTokens, costUsd: safeNumber(row.costUsd),
+        priceVerifiedAt: isoDate(row.priceVerifiedAt) ? row.priceVerifiedAt : null,
         priceBasis: ['official-standard', 'local-reference'].includes(row.priceBasis) ? row.priceBasis : 'unavailable' });
     }
     days.push({ date: day.date, models });
@@ -46,7 +47,11 @@ export function normalizeSnapshot(input) {
     collectedBy: input.collectedBy === "prism-native" ? "prism-native" : "codexbar",
     incomplete: input.incomplete === true || truncated, scannedAt: text(input.scannedAt, 40),
     fetchedAt: text(input.fetchedAt, 40), timezone: text(input.timezone, 80),
-    officialPriceDate: input.collectedBy === 'prism-native' && isoDate(input.officialPricing?.verifiedAt) ? input.officialPricing.verifiedAt : null };
+    officialPriceDate: input.collectedBy === 'prism-native' && isoDate(input.officialPricing?.bundledAt || input.officialPricing?.verifiedAt) ? (input.officialPricing.bundledAt || input.officialPricing.verifiedAt) : null,
+    priceSync: input.collectedBy === 'prism-native' && input.officialPricing?.automatic === true ? {
+      status: ['ready', 'partial', 'offline', 'bundled'].includes(input.officialPricing.status) ? input.officialPricing.status : 'offline',
+      checkedAt: text(input.officialPricing.checkedAt, 40), modelCount: Math.min(256, safeInteger(input.officialPricing.modelCount) || 0),
+    } : null };
 }
 
 export function todayInZone(zone, now = new Date()) {

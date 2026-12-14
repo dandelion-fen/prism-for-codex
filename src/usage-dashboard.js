@@ -185,12 +185,17 @@ export function createUsageDashboard({ root, loadSnapshot, importSnapshot, onClo
   }
   function renderPricing(summary) {
     const node = element('p', 'pl-usage-note pl-usage-pricing');
-    node.append(doc.createTextNode(`官方 Standard 标准上下文参考价 · 核对 ${snapshot.officialPriceDate}。`));
+    node.append(doc.createTextNode(`官方 Standard 标准上下文参考价 · 内置快照 ${snapshot.officialPriceDate}（各模型核对日期不同）。`));
     const link = element('a', '', '查看官方价格');
     link.href = 'https://developers.openai.com/api/docs/pricing'; link.target = '_blank'; link.rel = 'noopener noreferrer';
     node.append(link);
     if (summary.models.some(row => row.missingCost)) node.append(doc.createTextNode(' 未计价模型：' + summary.models.filter(row => row.missingCost).map(row => row.model).join('、') + '。'));
-    node.append(doc.createTextNode(' 未列入内置表的模型沿用本地参考价；历史用量按当前参考价估算。'));
+    if (snapshot.priceSync) {
+      const state = snapshot.priceSync.status;
+      node.append(doc.createTextNode(` 自动检查：${state === 'ready' ? '已同步价格表' : state === 'partial' ? '已同步官方发布，价格表暂不可达' : state === 'offline' ? '连接或解析未完成，保留上次有效价' : '等待首次检查'}。`));
+      if (snapshot.priceSync.checkedAt) node.append(doc.createTextNode(` 上次成功检查 ${snapshot.priceSync.checkedAt.slice(0, 10)} · ${snapshot.priceSync.modelCount} 个在线条目。`));
+    }
+    node.append(doc.createTextNode(' 价格优先级：已同步官方价 → 内置价 → 本地补充价；历史用量按当前参考价估算，非账单。'));
     return node;
   }
   function render() {

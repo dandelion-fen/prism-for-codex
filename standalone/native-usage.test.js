@@ -4,6 +4,8 @@ import { mkdtemp, mkdir, writeFile, appendFile, readFile, rm, symlink } from 'no
 import path from 'node:path';
 import os from 'node:os';
 import { createNativeUsage } from './native-usage.js';
+import { createOfficialPriceSync } from './price-sync.js';
+import { OFFICIAL_PRICE_SOURCE } from './official-prices.js';
 
 const meta = (id, parent) => ({ type: 'session_meta', payload: { id, ...(parent ? { forked_from_id: parent } : {}) } });
 const context = model => ({ type: 'turn_context', payload: { model, cwd: 'PRIVATE-DIRECTORY', base_instructions: 'PRIVATE-INSTRUCTIONS' } });
@@ -32,6 +34,34 @@ test('cumulative snapshots, repeated totals, day boundary and model switch stay 
   assert.equal(tokens(await createNativeUsage(f.config).loadSnapshot()), 180);
   await appendFile(file, lines([event('2026-12-08T02:00:00Z', usage(190, 90, 40), usage(40, 20, 10))]));
   assert.equal(tokens(await createNativeUsage(f.config).loadSnapshot()), 230);
+});
+
+test('newly discovered official model prices revalue retained historical tokens without changing the user price table', async t => {
+  const f = await fixture(t, { now: () => new Date('2026-12-14T06:00:00Z') });
+  await writeFile(path.join(f.folder, 'future-model.jsonl'), lines([meta('prices'), context('gpt-6.4-astra'),
+    event('2026-12-11T00:00:00Z', usage(1000000, 500000, 100000))]));
+  const priceSync = createOfficialPriceSync({ dataDir: f.dataDir, now: f.config.now, fetchImpl: async url => new Response(url === OFFICIAL_PRICE_SOURCE
+    ? '# Text tokens\n## Standard\nPrices in USD per 1M text tokens.\n\n| Model | Input | Cached input | Output |\n| --- | --- | --- | --- |\n| gpt-6.4-astra | $4 | $0.20 | $20 |\n'
+    : '', { status: url === OFFICIAL_PRICE_SOURCE ? 200 : 403 }) });
+  const scanner = createNativeUsage({ ...f.config, priceSync });
+  let snapshot = await scanner.loadSnapshot(); assert.equal(snapshot.days[0].models[0].costUsd, null);
+  const local = '{"version":1,"models":{}}'; await writeFile(path.join(f.dataDir, 'pricing.json'), local);
+  await priceSync.check(); snapshot = await scanner.loadSnapshot();
+  const row = snapshot.days[0].models[0];
+  assert.equal(row.costUsd, 4.1); assert.equal(row.priceBasis, 'official-standard');
+  assert.equal(row.priceVerifiedAt, '2026-12-14'); assert.equal(row.priceSourceUrl, OFFICIAL_PRICE_SOURCE);
+  assert.equal(snapshot.officialPricing.status, 'ready');
+  assert.equal(await readFile(path.join(f.dataDir, 'pricing.json'), 'utf8'), local);
+});
+
+test('GPT-6.3 Astra bundled price estimates exact-ID historical usage while unknown variants remain unpriced', async t => {
+  const f = await fixture(t);
+  await writeFile(path.join(f.folder, 'model63.jsonl'), lines([meta('model63'), context('gpt-6.3-astra'),
+    event('2026-12-08T00:00:00Z', usage(1000000, 500000, 100000)), context('gpt-6.3'),
+    event('2026-12-08T00:01:00Z', usage(1000010, 500000, 100005), usage(10, 0, 5))]));
+  const snapshot = await f.scanner.loadSnapshot(), rows = snapshot.days[0].models;
+  assert.equal(rows.find(x => x.model === 'gpt-6.3-astra').costUsd, 8.2);
+  assert.equal(rows.find(x => x.model === 'gpt-6.3').costUsd, null);
 });
 test('forked copied history is deduplicated but two independent sessions remain distinct', async t => {
   const f = await fixture(t);
@@ -85,7 +115,7 @@ test('official prices estimate every historical day without a local catalog and 
   await writeFile(path.join(f.folder, 'unknown.jsonl'), lines([meta('unknown'), context('codex-auto-review'),
     event('2026-12-04T00:00:00Z', usage(100, 0, 20))]));
   const value = await f.scanner.loadSnapshot();
-  assert.equal(value.officialPricing.verifiedAt, '2026-12-08');
+  assert.equal(value.officialPricing.verifiedAt, '2026-12-14');
   assert.deepEqual(value.days.map(day => day.date), ['2026-12-04', '2026-12-08']);
   for (const day of value.days) {
     const priced = day.models.find(row => row.model === 'gpt-6.1-sol');

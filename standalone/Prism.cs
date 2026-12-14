@@ -56,7 +56,7 @@ namespace PrismStandalone {
     }
 
     public sealed class PrismWindow : Form {
-        public const string Version="0.9.0-alpha.11";
+        public const string Version="0.9.0-alpha.12";
         private static readonly Color Canvas=Color.FromArgb(15,18,26), Surface=Color.FromArgb(22,27,38),
             Border=Color.FromArgb(40,48,64), Ink=Color.FromArgb(234,239,249), Muted=Color.FromArgb(147,159,182),
             Accent=Color.FromArgb(155,171,255), Green=Color.FromArgb(112,218,180), Amber=Color.FromArgb(234,188,119);
@@ -97,7 +97,7 @@ namespace PrismStandalone {
             scanButton=Action("刷新","refresh",delegate{Send("scan");},false,true);
             connectButton.BackColor=pauseButton.BackColor=scanButton.BackColor=Surface;
             directoryButton=Tile("数据目录","folder","本地数据与参考价格",delegate{Directory.CreateDirectory(data);Process.Start("explorer.exe","\""+data+"\"");});
-            pricesButton=Tile("导入参考价","import","补充其他模型的本地价格",delegate{Send("import-prices");});
+            pricesButton=Tile("同步参考价","refresh","检查官方模型与价格更新",delegate{Send("sync-prices");});
             guideButton=Tile("使用说明","book","安装、功能与常见问题",delegate{OpenGuide();});
             logButton=Action("活动记录","chevron",delegate{showLog=!showLog;UpdateControls();},false,true);
             exitButton=Action("退出 Prism","exit",delegate{Exit();},false,true);
@@ -109,6 +109,8 @@ namespace PrismStandalone {
             tips.SetToolTip(pauseButton,"暂停会移除 Codex 内的增强界面；恢复时重新连接。");
             var menu=new ContextMenuStrip{BackColor=Surface,ForeColor=Ink,ShowImageMargin=false};
             menu.Items.Add("打开 Prism",null,delegate{Restore();});menu.Items.Add("刷新用量",null,delegate{Send("scan");});
+            menu.Items.Add("同步官方参考价",null,delegate{Send("sync-prices");});
+            menu.Items.Add("导入已有本地参考价",null,delegate{Send("import-prices");});
             updateMenuItem=new ToolStripMenuItem("检查更新");updateMenuItem.Click+=delegate{Restore();CheckOrInstallUpdate();};menu.Items.Add(updateMenuItem);
             menu.Items.Add(new ToolStripSeparator());menu.Items.Add("退出 Prism",null,delegate{Exit();});
             tray=new NotifyIcon{Text="Prism for Codex",Icon=Icon??SystemIcons.Application,Visible=!preview,ContextMenuStrip=menu};

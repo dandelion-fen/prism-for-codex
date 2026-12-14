@@ -58,7 +58,7 @@ async function listLogs(home) {
 
 export function createNativeUsage({ home = process.env.CODEX_HOME || path.join(os.homedir(), '.codex'),
   dataDir = defaultDataDir(), timezone = Intl.DateTimeFormat().resolvedOptions().timeZone,
-  budgetMs = 1800, budgetBytes = 96 * 1024 * 1024, now = () => new Date() } = {}) {
+  budgetMs = 1800, budgetBytes = 96 * 1024 * 1024, now = () => new Date(), priceSync } = {}) {
   home = path.resolve(home); dataDir = path.resolve(dataDir);
   const dateFormatter = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' });
   let state, inFlight, eventCount = 0;
@@ -133,7 +133,7 @@ export function createNativeUsage({ home = process.env.CODEX_HOME || path.join(o
     }
     else if (!state.events[key].owners.includes(fileState.id)) state.events[key].owners.push(fileState.id);
   }
-  function snapshot(incomplete, reason, prices, coverage) {
+  function snapshot(incomplete, reason, prices, coverage, synchronizedCatalog) {
     const days = new Map(), seen = new Set();
     const rootOf = id => {
       const visited = new Set();
@@ -152,14 +152,16 @@ export function createNativeUsage({ home = process.env.CODEX_HOME || path.join(o
     }
     const packedDays = [...days].sort(([a],[b]) => a.localeCompare(b)).map(([date, models]) => ({ date,
       models: [...models].map(([model, usage]) => {
-        const price = resolveReferencePrice(model, prices);
+        const price = resolveReferencePrice(model, prices, synchronizedCatalog?.models);
         const costUsd = price ? ((usage[0] - usage[1]) * price.input + usage[1] * price.cache_read + usage[2] * price.output) / 1e6 : null;
         return { model, inputTokens: usage[0], cachedInputTokens: usage[1], outputTokens: usage[2], totalTokens: usage[0] + usage[2], reasoningTokens: usage[3], costUsd,
-          priceBasis: price?.basis || 'unavailable', requests: null };
+          priceBasis: price?.basis || 'unavailable', priceVerifiedAt: price?.verifiedAt || null,
+          priceSourceUrl: price?.sourceUrl || null, requests: null };
       }) }));
     return { schemaVersion: 1, status: 'ready', source: 'Prism native logs', collectedBy: 'prism-native',
       scannedAt: state.scannedAt, fetchedAt: now().toISOString(), timezone, incomplete, reason,
-      days: packedDays, coverage, officialPricing: { verifiedAt: OFFICIAL_PRICE_DATE, sourceUrl: OFFICIAL_PRICE_SOURCE },
+      days: packedDays, coverage, officialPricing: { ...(priceSync?.metadata() || {}),
+        verifiedAt: OFFICIAL_PRICE_DATE, sourceUrl: OFFICIAL_PRICE_SOURCE, bundledAt: OFFICIAL_PRICE_DATE },
       capabilities: { requests: false, ttft: false, speed: false, quota: false } };
   }
   async function scan({ signal } = {}) {
@@ -231,7 +233,8 @@ export function createNativeUsage({ home = process.env.CODEX_HOME || path.join(o
     if (coverage.pendingFiles) notes.push('本地日志正在增量扫描，后台会继续补齐。');
     if (coverage.missingBaselines) notes.push('部分旧日志缺少起始累计基线，仅计入可核对的用量。');
     if (coverage.invalidFiles || inventory.limited) notes.push('部分日志格式或访问权限异常，统计可能不完整。');
-    return snapshot(incomplete, notes.join(' '), prices, coverage);
+    const synchronizedCatalog = await priceSync?.getCatalog();
+    return snapshot(incomplete, notes.join(' '), prices, coverage, synchronizedCatalog);
   }
   return { loadSnapshot(options) {
     if (!inFlight) inFlight = scan(options).finally(() => { inFlight = null; });
