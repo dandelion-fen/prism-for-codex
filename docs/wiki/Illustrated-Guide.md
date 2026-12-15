@@ -1,8 +1,8 @@
 # Install Prism and Learn the Controls — Illustrated Guide
 
-> **Alpha.12 update:** GPT-6.3 Astra and automatic official prices are now available. Existing alpha.11 screenshots remain unchanged; use the [alpha.12 release](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.12) and see [automatic prices](Price-Sync.md).
+> **Alpha.13 update:** confirmed usage history is retained with backups and explicit numeric-cache recovery ([tutorial](Usage-History.md)); automatic official prices remain available. Existing alpha.11 screenshots remain unchanged; use the [alpha.13 release](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.13) and see [automatic prices](Price-Sync.md).
 
-**Prism 0.9.0-alpha.12 · Windows x64 preview · updated 2026-12-14.** Install Codex Desktop normally first; Prism includes its own runtime, loader and local usage collector. No separate Node installation or build command is required for the portable application.
+**Prism 0.9.0-alpha.13 · Windows x64 preview · updated 2026-12-15.** Install Codex Desktop normally first; Prism includes its own runtime, loader and local usage collector. No separate Node installation or build command is required for the portable application.
 
 This walkthrough uses ten owner-supplied screenshots. Web pages show lightweight previews; click any image for the unchanged PNG. The download-page picture still says alpha.10, while the statistics panel and native window identify alpha.11. Other unversioned crops show the supplied interface without asserting a build number. Usage, costs and saved-image counts describe the captured local state.
 
@@ -14,10 +14,10 @@ Chinese readers: [中文推广与安装图文教程](https://github.com/dandelio
 
 ## 1. Download the runnable Windows ZIP
 
-Open the [alpha.12 release](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.12), expand **Assets**, and select:
+Open the [alpha.13 release](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.13), expand **Assets**, and select:
 
 ```text
-Prism-Standalone-0.9.0-alpha.12-win-x64.zip
+Prism-Standalone-0.9.0-alpha.13-win-x64.zip
 ```
 
 The matching `.sha256` file is available for verification. The **Source** ZIP and GitHub's automatic **Source code** downloads are source archives, rather than the runnable portable package.
@@ -45,7 +45,7 @@ If an older Prism is running, choose **退出 Prism** from its window or tray fi
 | Codex is running without a usable local connection | Save drafts, finish tasks and fully exit Codex; then click **连接 Codex**. |
 | An older Prism instance is running | Exit it completely, then open the new executable. |
 
-Check **0.9.0-alpha.12** in Prism, **已连接 Codex**, and working Prism controls in the Codex page. If the version is old, inspect desktop, Start-menu and pinned shortcuts as well as running instances. [Connection details and troubleshooting](Standalone.md).
+Check **0.9.0-alpha.13** in Prism, **已连接 Codex**, and working Prism controls in the Codex page. If the version is old, inspect desktop, Start-menu and pinned shortcuts as well as running instances. [Connection details and troubleshooting](Standalone.md).
 
 [![Prism alpha.11 control window connected to Codex](../images/windows-live-prism-control-center-alpha11-20261211-preview.webp)](../images/windows-live-prism-control-center-alpha11-20261211.png)
 

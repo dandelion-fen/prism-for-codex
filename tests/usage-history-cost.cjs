@@ -107,6 +107,20 @@ async function main() {
     await page.getByLabel('日期范围', { exact: true }).selectOption('7');
     assert.equal(await page.locator('.pl-usage-daily tbody tr').count(), 7);
     assert.equal(await detailCost.innerText(), '$7.00');
+    await page.evaluate(()=>{
+      window.data.history={enabled:true,lastBackupAt:'2026-12-08T00:00:00Z',recoveredFromBackup:true};
+      window.data.days.at(-2).models[0].retainedTokens=120;window.data.days.at(-2).models[0].recoveredTokens=120;
+    });
+    await page.getByRole('button',{name:'刷新用量统计',exact:true}).click();
+    await page.waitForFunction(()=>document.querySelector('.pl-usage-history-note')?.textContent.includes('120 Token'));
+    assert.match(await page.locator('.pl-usage-history-note').innerText(),/持久保留.*120 Token.*旧数字明细恢复.*120 Token.*有效备份.*自动备份/);
+    assert.equal(await detailCost.innerText(),'$7.00');
+    await page.getByLabel('日期范围',{exact:true}).selectOption('today');
+    assert.doesNotMatch(await page.locator('.pl-usage-history-note').innerText(),/120 Token/);
+    await page.getByRole('button',{name:'关闭用量统计',exact:true}).click();
+    await page.getByRole('button',{name:'刷新首页用量',exact:true}).click();
+    await page.waitForFunction(()=>document.querySelector('.pl-home-usage-history')?.textContent.includes('持久保留'));
+    assert.match(await page.locator('.pl-home-usage-history').innerText(),/120 Token/);
     await page.evaluate(() => { window.home.dispose(); window.detail.dispose(); });
     assert.deepEqual(errors, []); assert.deepEqual(requests, []);
     console.log('PASS bounded history pagination, filter reset and clean disposal; no network or page errors.');

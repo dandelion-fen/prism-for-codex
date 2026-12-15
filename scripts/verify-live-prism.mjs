@@ -17,7 +17,7 @@ try {
     return result.result?.value;
   };
   const initial = await evaluate('({version:globalThis.__prismStandalone?.version,hasUsageButton:!!document.querySelector(".pl-usage-open")})');
-  assert.equal(initial.version, '0.9.0-alpha.12'); assert.equal(initial.hasUsageButton, true);
+  assert.equal(initial.version, '0.9.0-alpha.13'); assert.equal(initial.hasUsageButton, true);
   await evaluate('document.querySelector(".pl-usage-open").click()');
   let state;
   for (let attempt = 0; attempt < 40; attempt++) {

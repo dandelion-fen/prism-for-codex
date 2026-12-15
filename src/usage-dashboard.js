@@ -2,7 +2,7 @@
  * Modified 2026-12-06: Today filter and honest stale/incomplete-cache guidance. */
 import "./usage-dashboard.css";
 import { createElement, BarChart3, Layers, Database, DollarSign, RefreshCw, Upload, X } from "lucide";
-import { MAX_DAYS, MAX_MODELS, normalizeSnapshot, todayInZone, shiftDay, selectUsageDays, summarize, describeUsageCache } from "./usage-summary.js";
+import { MAX_DAYS, MAX_MODELS, normalizeSnapshot, todayInZone, shiftDay, selectUsageDays, summarize, describeUsageCache, describeUsageHistory } from "./usage-summary.js";
 
 const MAX_VALUE = Number.MAX_SAFE_INTEGER;
 const SERIES_COLORS = ["#669df6", "#4ec9a5", "#dba65b", "#bf87da", "#e17c8e", "#60bac9"];
@@ -225,6 +225,7 @@ export function createUsageDashboard({ root, loadSnapshot, importSnapshot, onClo
       metric(summary.pricedRows && summary.missingCost ? "已知参考费用 · USD" : "参考费用 · USD", !summary.pricedRows ? "--" : moneyFormat.format(summary.costUsd),
         `${summary.missingCost ? summary.pricedRows ? "仅含已知部分，缺价用量未计入。" : "所选用量缺少参考价格。" : ""}${COST_NOTE}`, DollarSign));
     body.append(metrics);
+    if (snapshot.history) body.append(element("p", "pl-usage-history-note pl-usage-range-empty", describeUsageHistory(snapshot, summary)));
     if (snapshot.officialPriceDate) body.append(renderPricing(summary));
     refreshButton.title = snapshot.collectedBy === "prism-native" ? "立即扫描本机 Codex 日志并更新统计" : "重新读取 Prism 本地缓存，不会启动用量扫描";
     if (describeUsageCache(snapshot).state === "warning") body.append(element("p", "pl-usage-range-empty pl-usage-cache-help",

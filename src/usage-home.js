@@ -2,7 +2,7 @@
  * Modified 2026-12-06: Today filter and explicit cache recovery guidance. */
 import "./usage-home.css";
 import { createElement, BarChart3, RefreshCw, Maximize2 } from "lucide";
-import { normalizeSnapshot, todayInZone, shiftDay, summarize, selectUsageDays, describeUsageCache } from "./usage-summary.js";
+import { normalizeSnapshot, todayInZone, shiftDay, summarize, selectUsageDays, describeUsageCache, describeUsageHistory } from "./usage-summary.js";
 
 const integers = new Intl.NumberFormat("zh-CN");
 const compact = new Intl.NumberFormat("zh-CN", { notation: "compact", maximumFractionDigits: 2 });
@@ -215,6 +215,7 @@ export function createHomeUsage({ loadSnapshot, onOpenDetails, document: doc = g
     }
     const summary = summarize(selectUsageDays(snapshot, range), model);
     body.append(view === "models" ? renderModels(summary) : renderOverview(summary));
+    if (snapshot.history) body.append(node("p", "pl-home-usage-note pl-home-usage-history", describeUsageHistory(snapshot, summary)));
     if (!summary.rows) body.append(node("p", "pl-home-usage-note", range === "today"
       ? "今日所选模型没有已收集的记录，不能据此判断今天用量为零。"
       : "所选日期和模型没有已收集的用量记录。"));

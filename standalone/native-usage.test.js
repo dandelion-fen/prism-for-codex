@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, writeFile, appendFile, readFile, rm, symlink } from 'node:fs/promises';
+import { mkdtemp, mkdir, writeFile, appendFile, readFile, rm, symlink, rename, readdir } from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { createNativeUsage } from './native-usage.js';
@@ -88,16 +88,93 @@ test('scans yield to a byte budget then resume, without persisting message conte
   assert.equal((await f.scanner.loadSnapshot()).incomplete,true);
   let result; for(let i=0;i<5;i++) { result=await f.scanner.loadSnapshot(); if(!result.incomplete)break; }
   assert.equal(tokens(result),120); assert.equal(result.incomplete,false);
-  const cache=await readFile(path.join(f.dataDir,'usage-v1.json'),'utf8');
+  const cache=await readFile(path.join(f.dataDir,'usage-v2.json'),'utf8');
   for(const secret of ['PRIVATE-CHAT','PRIVATE-INSTRUCTIONS','PRIVATE-DIRECTORY','PRIVATE-SESSION-ID',f.home]) assert.equal(cache.includes(secret),false);
 });
-test('replacement and deletion do not leave stale contributions or count them twice', async t => {
+test('rewritten conflicting evidence and source deletion preserve confirmed history across restarts', async t => {
   const f=await fixture(t), file=path.join(f.folder,'a.jsonl');
   await writeFile(file,lines([meta('a'),context('model-a'),event('2026-12-08T00:00:00Z',usage(100,50,20))]));
   assert.equal(tokens(await f.scanner.loadSnapshot()),120);
   await writeFile(file,lines([meta('a'),context('model-a'),event('2026-12-08T00:00:00Z',usage(20,0,3))]));
-  assert.equal(tokens(await f.scanner.loadSnapshot()),23);
-  await rm(file); assert.equal(tokens(await f.scanner.loadSnapshot()),0);
+  let snapshot=await f.scanner.loadSnapshot();
+  assert.equal(tokens(snapshot),120); assert.equal(snapshot.history.conflicts,1);
+  assert.equal(snapshot.history.retainedTokens,120);
+  await rm(file); snapshot=await f.scanner.loadSnapshot();
+  assert.equal(tokens(snapshot),120); assert.equal(snapshot.history.missingSources,1);
+  assert.equal(tokens(await createNativeUsage(f.config).loadSnapshot()),120);
+  await writeFile(file,lines([meta('a'),context('model-a'),event('2026-12-08T00:00:00Z',usage(100,50,20))]));
+  snapshot=await f.scanner.loadSnapshot();
+  assert.equal(tokens(snapshot),120); assert.equal(snapshot.history.retainedTokens,0);
+});
+
+test('source moves, copied forks and truncated histories retain earlier events without duplicates', async t=>{
+  const f=await fixture(t), a=path.join(f.folder,'a.jsonl');
+  const old=lines([meta('a'),context('model-a'),event('2026-12-08T00:00:00Z',usage(100,50,20))]);
+  await writeFile(a,old); assert.equal(tokens(await f.scanner.loadSnapshot()),120);
+  const archive=path.join(f.home,'archived_sessions');await mkdir(archive);
+  await rename(a,path.join(archive,'moved.jsonl'));
+  let snapshot=await f.scanner.loadSnapshot();assert.equal(tokens(snapshot),120);assert.equal(snapshot.history.retainedTokens,0);
+  await writeFile(path.join(f.folder,'fork.jsonl'),lines([meta('fork','a'),context('model-a'),event('2026-12-08T00:00:00Z',usage(100,50,20))]));
+  assert.equal(tokens(await f.scanner.loadSnapshot()),120);
+  await rm(archive,{recursive:true});assert.equal(tokens(await f.scanner.loadSnapshot()),120);
+  await writeFile(path.join(f.folder,'fork.jsonl'),lines([meta('fork','a'),context('model-a'),event('2026-12-08T01:00:00Z',usage(150,70,30),usage(50,20,10))]));
+  snapshot=await f.scanner.loadSnapshot();assert.equal(tokens(snapshot),180);assert.equal(snapshot.history.retainedTokens,120);
+});
+
+test('v1 migrates without changing the original and rescans to enrich numeric identities',async t=>{
+  const f=await fixture(t),file=path.join(f.folder,'a.jsonl');
+  await writeFile(file,lines([meta('a'),context('model-a'),event('2026-12-08T00:00:00Z',usage(100,50,20))]));
+  await f.scanner.loadSnapshot();const v=JSON.parse(await readFile(path.join(f.dataDir,'usage-v2.json'),'utf8'));
+  v.version=1;for(const e of Object.values(v.events)){delete e.t;delete e.n}
+  const original=JSON.stringify(v);await writeFile(path.join(f.dataDir,'usage-v1.json'),original);
+  await rm(path.join(f.dataDir,'usage-v2.json'));await rm(path.join(f.dataDir,'usage-backups'),{recursive:true});
+  const migrated=await createNativeUsage(f.config).loadSnapshot();assert.equal(tokens(migrated),120);
+  assert.equal(await readFile(path.join(f.dataDir,'usage-v1.json'),'utf8'),original);
+  const next=JSON.parse(await readFile(path.join(f.dataDir,'usage-v2.json'),'utf8'));
+  assert.ok(Object.values(next.events).every(e=>e.t&&e.n));
+  assert.ok((await readdir(path.join(f.dataDir,'usage-backups'))).some(n=>n.startsWith('usage-before-migration-')));
+});
+
+test('migration bridges retained v1 parent identities with enriched surviving fork events',async t=>{
+  const f=await fixture(t),a=path.join(f.folder,'a.jsonl'),b=path.join(f.folder,'b.jsonl');
+  const history=[context('model-a'),event('2026-12-08T00:00:00Z',usage(100,50,20))];
+  await writeFile(a,lines([meta('a'),...history]));await writeFile(b,lines([meta('b','a'),...history]));
+  await f.scanner.loadSnapshot();const v=JSON.parse(await readFile(path.join(f.dataDir,'usage-v2.json'),'utf8'));
+  v.version=1;for(const e of Object.values(v.events)){delete e.t;delete e.n}
+  await writeFile(path.join(f.dataDir,'usage-v1.json'),JSON.stringify(v));
+  await rm(path.join(f.dataDir,'usage-v2.json'));await rm(path.join(f.dataDir,'usage-backups'),{recursive:true});await rm(a);
+  const result=await createNativeUsage(f.config).loadSnapshot();
+  assert.equal(tokens(result),120);assert.equal(result.history.retainedTokens,0);
+});
+
+test('valid backups recover corrupt/missing current state; all-invalid evidence never becomes an empty success',async t=>{
+  const f=await fixture(t),file=path.join(f.folder,'a.jsonl');
+  await writeFile(file,lines([meta('a'),context('model-a'),event('2026-12-08T00:00:00Z',usage(100,50,20))]));
+  await f.scanner.loadSnapshot();await f.scanner.loadSnapshot();await rm(file);
+  await writeFile(path.join(f.dataDir,'usage-v2.json'),'{broken');
+  let snapshot=await createNativeUsage(f.config).loadSnapshot();assert.equal(tokens(snapshot),120);assert.equal(snapshot.history.recoveredFromBackup,true);
+  assert.ok((await readdir(path.join(f.dataDir,'usage-backups'))).some(n=>n.startsWith('usage-invalid-')));
+  await rm(path.join(f.dataDir,'usage-backups'),{recursive:true});
+  await writeFile(path.join(f.dataDir,'usage-v2.json'),'{broken');
+  await assert.rejects(createNativeUsage(f.config).loadSnapshot(),/损坏/);
+  assert.equal(await readFile(path.join(f.dataDir,'usage-v2.json'),'utf8'),'{broken');
+});
+
+test('daily backups retain fourteen dates and rolling/migration checkpoints; write failure preserves the previous ledger',async t=>{
+  let date=new Date('2026-12-09T12:00:00Z');
+  const f=await fixture(t,{now:()=>date});
+  const file=path.join(f.folder,'a.jsonl');
+  await writeFile(file,lines([meta('a'),context('model-a'),event('2026-12-08T00:00:00Z',usage(100,50,20))]));
+  await f.scanner.loadSnapshot();
+  for(let i=0;i<17;i++){date=new Date(date.getTime()+86400000);await f.scanner.loadSnapshot()}
+  const names=await readdir(path.join(f.dataDir,'usage-backups'));
+  assert.equal(names.filter(n=>/^usage-v2-\d{4}-\d{2}-\d{2}\.json$/.test(n)).length,14);
+  assert.ok(names.includes('usage-v2-previous.json'));
+  const before=await readFile(path.join(f.dataDir,'usage-v2.json'),'utf8');
+  await rm(path.join(f.dataDir,'usage-backups','usage-v2-previous.json'));
+  await mkdir(path.join(f.dataDir,'usage-backups','usage-v2-previous.json'));
+  await assert.rejects(f.scanner.loadSnapshot(),/备份写入失败/);
+  assert.equal(await readFile(path.join(f.dataDir,'usage-v2.json'),'utf8'),before);
 });
 test('local prices are optional; cached input is included once and costs use per-million units', async t => {
   const f=await fixture(t);

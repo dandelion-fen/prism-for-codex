@@ -1,14 +1,14 @@
 // Prism-owned local scanner. Only numeric usage, model names and hashed IDs persist.
 import { constants } from 'node:fs';
-import { lstat, open, realpath, readdir, mkdir, readFile, writeFile, rename } from 'node:fs/promises';
+import { lstat, open, realpath, readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { resolveReferencePrice, OFFICIAL_PRICE_DATE, OFFICIAL_PRICE_SOURCE } from './official-prices.js';
+import { createUsageStore, numericKey, MAX_EVENTS, MAX_FILES } from './usage-store.js';
+import { planLegacyRecovery, readLegacyUsage } from './usage-recovery.js';
 
 const MAX_LINE = 2 * 1024 * 1024;
-const MAX_EVENTS = 200000;
-const MAX_FILES = 20000;
 const number = value => Number.isSafeInteger(value) && value >= 0;
 const hash = value => createHash('sha256').update(value).digest('hex');
 const modelName = value => typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:/+@-]{0,119}$/.test(value);
@@ -61,8 +61,18 @@ export function createNativeUsage({ home = process.env.CODEX_HOME || path.join(o
   budgetMs = 1800, budgetBytes = 96 * 1024 * 1024, now = () => new Date(), priceSync } = {}) {
   home = path.resolve(home); dataDir = path.resolve(dataDir);
   const dateFormatter = new Intl.DateTimeFormat('en-CA', { timeZone: timezone, year: 'numeric', month: '2-digit', day: '2-digit' });
-  let state, inFlight, eventCount = 0;
-  const empty = () => ({ version: 1, timezone, files: {}, events: {}, parents: {}, scannedAt: null });
+  let state, inFlight, recoveryFlight, eventCount = 0;
+  const store = createUsageStore({ dataDir, timezone, now });
+  const recoveredKeys = new Map();
+  const recoveredSlots = new Map();
+  const slots = new Map();
+  function indexRecovery() {
+    recoveredKeys.clear(); recoveredSlots.clear(); slots.clear();
+    for (const [key,e] of Object.entries(state.events)) {
+      if (e.r && e.n) { recoveredKeys.set(e.n, key); recoveredSlots.set(hash(JSON.stringify([e.t,e.m])), key); }
+      if (e.t && !e.r) slots.set(hash(JSON.stringify([e.s,e.t,e.m])), key);
+    }
+  }
   const dateKey = value => {
     const parts = dateFormatter.formatToParts(new Date(value));
     const part = name => parts.find(item => item.type === name)?.value;
@@ -70,23 +80,9 @@ export function createNativeUsage({ home = process.env.CODEX_HOME || path.join(o
   };
   async function load() {
     if (state) return;
-    try {
-      const cache = path.join(dataDir, 'usage-v1.json');
-      await safeFile(dataDir, cache);
-      if ((await lstat(cache)).size > 64 * 1024 * 1024) throw new Error('oversize');
-      const value = JSON.parse(await readFile(cache, 'utf8'));
-      if (value.version !== 1 || value.timezone !== timezone || !value.files || !value.events || !value.parents ||
-        Object.keys(value.events).length > MAX_EVENTS || Object.keys(value.files).length > MAX_FILES) throw new Error('invalid-cache');
-      state = value;
-    } catch { state = empty(); }
+    state = await store.load();
     eventCount = Object.keys(state.events).length;
-  }
-  async function save() {
-    await mkdir(dataDir, { recursive: true });
-    if ((await lstat(dataDir)).isSymbolicLink()) throw new Error('unsafe-path');
-    const temporary = path.join(dataDir, `usage-${randomUUID()}.tmp`);
-    await writeFile(temporary, JSON.stringify(state), { mode: 0o600, flag: 'wx' });
-    await rename(temporary, path.join(dataDir, 'usage-v1.json'));
+    indexRecovery();
   }
   function line(text, fileState) {
     // Messages, instructions, tool arguments and outputs are never parsed or stored.
@@ -99,7 +95,7 @@ export function createNativeUsage({ home = process.env.CODEX_HOME || path.join(o
     if (row.type === 'session_meta') {
       const id = payload.id || payload.session_id;
       if (typeof id === 'string' && id.length < 160) fileState.session = hash(id);
-      if (fileState.session && typeof payload.forked_from_id === 'string' && payload.forked_from_id.length < 160)
+      if (fileState.session && typeof payload.forked_from_id === 'string' && payload.forked_from_id !== id && payload.forked_from_id.length < 160)
         state.parents[fileState.session] = hash(payload.forked_from_id);
       if (fileState.session && typeof payload.session_id === 'string' && payload.session_id !== id && payload.session_id.length < 160)
         state.parents[fileState.session] = hash(payload.session_id);
@@ -126,41 +122,95 @@ export function createNativeUsage({ home = process.env.CODEX_HOME || path.join(o
     const fingerprint = hash(JSON.stringify([row.timestamp, fileState.model, total, last]));
     const session = fileState.session;
     const key = hash(session + fingerprint);
+    const numeric = numericKey(row.timestamp, fileState.model || 'unknown', usage), owner = fileState.g || fileState.id;
+    const slot = hash(JSON.stringify([session,row.timestamp,fileState.model || 'unknown']));
+    const existing = slots.get(slot);
+    if (existing && existing !== key) {
+      const e = state.events[existing];
+      if (e.n !== numeric) { state.conflicts[hash(slot + numeric)] = true; return; }
+      if (!e.owners.includes(owner)) e.owners.push(owner);
+      return;
+    }
+    const recovered = recoveredKeys.get(numeric);
+    const conflictingRecovery = recoveredSlots.get(hash(JSON.stringify([row.timestamp,fileState.model || 'unknown'])));
+    if (conflictingRecovery && !recovered) {
+      state.conflicts[hash(slot + numeric)] = true; return;
+    }
+    if (recovered && recovered !== key) {
+      const e = state.events[recovered];
+      if (!e.owners.includes(owner)) e.owners.push(owner);
+      return;
+    }
     if (!Object.hasOwn(state.events, key)) {
       if (eventCount >= MAX_EVENTS) { fileState.invalid = true; return; }
-      state.events[key] = { s: session, x: fingerprint, d: dateKey(row.timestamp), m: fileState.model || 'unknown', u: usage, owners: [fileState.id] };
+      state.events[key] = { s: session, x: fingerprint, d: dateKey(row.timestamp), m: fileState.model || 'unknown', u: usage,
+        t: row.timestamp, n: numeric, owners: [owner] };
+      slots.set(slot, key);
       eventCount++;
     }
-    else if (!state.events[key].owners.includes(fileState.id)) state.events[key].owners.push(fileState.id);
+    else {
+      const e = state.events[key];
+      if (!e.owners.includes(owner)) e.owners.push(owner);
+      // A rewritten file can change its preceding baseline. Keep the confirmed
+      // value and disclose disagreement rather than silently lowering history.
+      if (JSON.stringify(e.u) !== JSON.stringify(usage)) state.conflicts[key] = true;
+      else { e.t = row.timestamp; e.n = numeric; slots.set(slot, key); }
+    }
   }
   function snapshot(incomplete, reason, prices, coverage, synchronizedCatalog) {
-    const days = new Map(), seen = new Set();
+    const days = new Map();
+    const availableOwners = new Set(Object.values(state.files).filter(f=>!f.missing).map(f=>f.g || f.id));
+    const nativeSignatures = new Set(Object.values(state.events).filter(e=>!e.r && e.n).map(e=>e.n));
+    coverage.retainedEvents = 0; coverage.retainedTokens = 0; coverage.recoveredEvents = 0;
     const rootOf = id => {
       const visited = new Set();
       while (state.parents[id] && !visited.has(id)) { visited.add(id); id = state.parents[id]; }
       return id;
     };
+    // Both the original v1 fingerprint and the enriched numeric identity remain
+    // aliases. This bridges missing v1 parents with reread fork copies.
+    const events = [], links = [], aliases = new Map();
+    const find = id => { while (links[id] !== id) { links[id] = links[links[id]]; id = links[id]; } return id; };
     for (const event of Object.values(state.events)) {
       if (!event || !Array.isArray(event.u) || !event.u.every(number) || !modelName(event.m) || !/^\d{4}-\d{2}-\d{2}$/.test(event.d)) { incomplete = true; continue; }
-      const key = rootOf(event.s) + event.x;
-      if (seen.has(key)) continue;
-      seen.add(key);
+      if (event.r && nativeSignatures.has(event.n)) continue;
+      const id = events.length, root = rootOf(event.s);
+      events.push(event); links.push(id);
+      for (const key of [root + ':x:' + event.x, ...(event.n ? [root + ':n:' + event.n] : [])]) {
+        if (aliases.has(key)) links[find(id)] = find(aliases.get(key));
+        else aliases.set(key, id);
+      }
+    }
+    const groups = new Map();
+    events.forEach((event,id)=>{
+      const key = find(id), group = groups.get(key);
+      if (!group) groups.set(key, { event, owners:new Set(event.owners) });
+      else for (const owner of event.owners) group.owners.add(owner);
+    });
+    for (const {event,owners} of groups.values()) {
       if (!days.has(event.d)) days.set(event.d, new Map());
       const models = days.get(event.d);
-      const usage = models.get(event.m) || [0, 0, 0, 0];
-      models.set(event.m, usage.map((value, i) => Math.min(Number.MAX_SAFE_INTEGER, value + event.u[i])));
+      const retained = ![...owners].some(id=>availableOwners.has(id)), tokens = event.u[0]+event.u[2];
+      if (retained) { coverage.retainedEvents++; coverage.retainedTokens += tokens; }
+      if (event.r) coverage.recoveredEvents++;
+      const amounts = [...event.u,retained?tokens:0,event.r?tokens:0];
+      const usage = models.get(event.m) || [0, 0, 0, 0, 0, 0];
+      models.set(event.m, usage.map((value, i) => Math.min(Number.MAX_SAFE_INTEGER, value + amounts[i])));
     }
     const packedDays = [...days].sort(([a],[b]) => a.localeCompare(b)).map(([date, models]) => ({ date,
       models: [...models].map(([model, usage]) => {
         const price = resolveReferencePrice(model, prices, synchronizedCatalog?.models);
         const costUsd = price ? ((usage[0] - usage[1]) * price.input + usage[1] * price.cache_read + usage[2] * price.output) / 1e6 : null;
         return { model, inputTokens: usage[0], cachedInputTokens: usage[1], outputTokens: usage[2], totalTokens: usage[0] + usage[2], reasoningTokens: usage[3], costUsd,
+          retainedTokens: usage[4], recoveredTokens: usage[5],
           priceBasis: price?.basis || 'unavailable', priceVerifiedAt: price?.verifiedAt || null,
           priceSourceUrl: price?.sourceUrl || null, requests: null };
       }) }));
     return { schemaVersion: 1, status: 'ready', source: 'Prism native logs', collectedBy: 'prism-native',
       scannedAt: state.scannedAt, fetchedAt: now().toISOString(), timezone, incomplete, reason,
-      days: packedDays, coverage, officialPricing: { ...(priceSync?.metadata() || {}),
+      days: packedDays, coverage, history: { ...store.health, retainedEvents: coverage.retainedEvents,
+        retainedTokens: coverage.retainedTokens, missingSources: coverage.missingSources, recoveredEvents: coverage.recoveredEvents,
+        conflicts: coverage.conflicts }, officialPricing: { ...(priceSync?.metadata() || {}),
         verifiedAt: OFFICIAL_PRICE_DATE, sourceUrl: OFFICIAL_PRICE_SOURCE, bundledAt: OFFICIAL_PRICE_DATE },
       capabilities: { requests: false, ttft: false, speed: false, quota: false } };
   }
@@ -170,23 +220,18 @@ export function createNativeUsage({ home = process.env.CODEX_HOME || path.join(o
     const inventory = await listLogs(home);
     incomplete ||= inventory.limited;
     const inventoryIds = new Set(inventory.files.map(item => hash(path.relative(home, item.file))));
-    function forget(id) {
-      for (const [key, event] of Object.entries(state.events)) {
-        event.owners = (event.owners || []).filter(owner => owner !== id);
-        if (!event.owners.length) { delete state.events[key]; eventCount--; }
-      }
-      delete state.files[id];
-    }
-    if (!inventory.limited) for (const id of Object.keys(state.files)) if (!inventoryIds.has(id)) forget(id);
+    if (!inventory.limited) for (const [id,f] of Object.entries(state.files)) f.missing = !inventoryIds.has(id);
     for (const item of inventory.files) {
       signal?.throwIfAborted();
       const id = hash(path.relative(home, item.file));
       let fileState = state.files[id];
       if (!fileState || fileState.offset > item.size || fileState.identity !== item.identity ||
         (fileState.size === item.size && fileState.mtime !== item.mtime)) {
-        if (fileState) forget(id);
-        fileState = state.files[id] = { id, offset: 0, identity: item.identity, model: 'unknown', previous: null, session: id, skip: false };
+        if (!fileState && Object.keys(state.files).length >= MAX_FILES) { incomplete = true; continue; }
+        const generation = fileState ? hash(id + ':' + item.identity + ':' + item.size + ':' + item.mtime) : id;
+        fileState = state.files[id] = { id, g: generation, offset: 0, identity: item.identity, model: 'unknown', previous: null, session: id, skip: false };
       }
+      fileState.missing = false;
       if (fileState.offset === item.size) { incomplete ||= Boolean(fileState.invalid || fileState.uncertain); continue; }
       if (Date.now() - started > budgetMs || bytes >= budgetBytes) { incomplete = true; continue; }
       let file;
@@ -225,19 +270,40 @@ export function createNativeUsage({ home = process.env.CODEX_HOME || path.join(o
     let prices = null;
     try { const file = path.join(dataDir, 'pricing.json'); await safeFile(dataDir, file); if ((await lstat(file)).size < 1024 * 1024) prices = JSON.parse(await readFile(file, 'utf8')); } catch {}
     state.scannedAt = now().toISOString();
-    await save();
+    await store.save(state);
     const files = Object.values(state.files);
-    const coverage = { pendingFiles: files.filter(file => file.offset < (file.size ?? 0)).length,
-      invalidFiles: files.filter(file => file.invalid).length, missingBaselines: files.filter(file => file.uncertain).length };
+    const coverage = { pendingFiles: files.filter(file => !file.missing && file.offset < (file.size ?? 0)).length,
+      invalidFiles: files.filter(file => file.invalid && !file.missing).length, missingBaselines: files.filter(file => file.uncertain && !file.missing).length,
+      missingSources: files.filter(f=>f.missing).length, conflicts: Object.keys(state.conflicts).length };
     const notes = [];
     if (coverage.pendingFiles) notes.push('本地日志正在增量扫描，后台会继续补齐。');
     if (coverage.missingBaselines) notes.push('部分旧日志缺少起始累计基线，仅计入可核对的用量。');
     if (coverage.invalidFiles || inventory.limited) notes.push('部分日志格式或访问权限异常，统计可能不完整。');
+    if (coverage.conflicts) { notes.push('重写日志与已确认历史不一致，已保留原统计供核查。'); incomplete = true; }
     const synchronizedCatalog = await priceSync?.getCatalog();
     return snapshot(incomplete, notes.join(' '), prices, coverage, synchronizedCatalog);
   }
-  return { loadSnapshot(options) {
+  function loadSnapshot(options) {
+    if (recoveryFlight) return recoveryFlight.then(()=>loadSnapshot(options));
     if (!inFlight) inFlight = scan(options).finally(() => { inFlight = null; });
     return inFlight;
+  }
+  return { loadSnapshot, recoverLegacy(filename, { preview = false } = {}) {
+    if (inFlight || recoveryFlight) return Promise.reject(Error('正在扫描或恢复，请稍后重试。'));
+    recoveryFlight = (async () => {
+      await scan();
+      if (Object.values(state.files).some(f=>!f.missing && f.offset < (f.size??0))) throw Error('请先等待日志补扫完成再恢复。');
+      const document = await readLegacyUsage(filename);
+      const plan = planLegacyRecovery(document, state, { dateKey, now: now() });
+      const { events, ...report } = plan;
+      if (!preview && report.added) {
+        await store.checkpoint(state);
+        const merged = { ...state, events: { ...state.events, ...events } };
+        await store.save(merged); state = merged; eventCount = Object.keys(state.events).length; indexRecovery();
+      }
+      if (!preview) await store.recoveryReport(report);
+      return { ...report, preview };
+    })().finally(()=>{recoveryFlight=null;});
+    return recoveryFlight;
   } };
 }

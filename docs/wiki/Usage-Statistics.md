@@ -1,10 +1,10 @@
 # Usage Statistics and Official Reference Costs
 
-**Current version: 0.9.0-alpha.12 standalone. Reference costs are calculated locally.**
+**Current version: 0.9.0-alpha.13 standalone. Reference costs are calculated locally.**
 
 ## Open the correct version
 
-Open the chart icon **Prism 用量统计** or the homepage **打开详细用量统计** button. Confirm **0.9.0-alpha.12** in the dialog title area. If it shows an older version, exit old Prism and correct all shortcuts before reopening.
+Open the chart icon **Prism 用量统计** or the homepage **打开详细用量统计** button. Confirm **0.9.0-alpha.13** in the dialog title area. If it shows an older version, exit old Prism and correct all shortcuts before reopening.
 
 ## Choose a range and model
 
@@ -64,8 +64,12 @@ Prism scans **CODEX_HOME/sessions** and **archived_sessions**, defaulting to **~
 
 Today is the local calendar day in the collector's timezone. Usage appears after Codex writes a token event, not on every streamed token. Historical missing baselines, malformed rows, partial writes and unreadable files remain disclosed. Refresh cannot infer missing events or account balances.
 
+## Retained history and recovery
+
+Alpha.13 keeps confirmed events even when source logs are deleted or rewritten. Rolling and 14 daily backups protect the local ledger; the original v1 index is preserved. Right-click the Prism tray icon → **恢复历史用量…** to select a supported old numeric cache. Accepted source rows are reconciled without duplicate counts; inconsistent evidence is held. The homepage/detail notice shows retained/recovered tokens for the current filters. [Complete retention/recovery tutorial](Usage-History.md).
+
 ## Local data
 
-The index **%LOCALAPPDATA%/Prism for Codex/Standalone/usage-v1.json** retains numeric counters, model names, offsets and hashed identifiers. Raw log bytes are read locally for relevant metadata; chat text, prompts, tool arguments, API keys and raw paths are not retained or sent to statistics. Source-log deletion removes its contribution on a later scan. Do not upload private indexes or raw logs.
+The index **%LOCALAPPDATA%/Prism for Codex/Standalone/usage-v2.json** retains numeric counters, event timestamps, model names, offsets and hashed identifiers. Raw log bytes are read locally for relevant metadata; chat text, prompts, tool arguments, API keys and raw paths are not retained or sent to statistics. Confirmed history survives source-log deletion or rewriting; source availability is disclosed. See [history retention and recovery](Usage-History.md). Do not upload private indexes or raw logs.
 
 Request counts, TTFT, output speed and account quota remain **--** because the collector does not provide those metrics. [Standalone](Standalone.md), [privacy](Privacy-and-Permissions.md) and [validation](https://github.com/dandelion-fen/prism-for-codex/blob/main/docs/STANDALONE-VALIDATION.md) explain the scope.

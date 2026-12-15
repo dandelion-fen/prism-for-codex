@@ -2,7 +2,7 @@
 
 ## Check the running version
 
-The native window and statistics dialog should show **0.9.0-alpha.12**. If an older version appears, click **退出 Prism**, update all desktop/Start-menu/pinned shortcuts and open the current EXE. X only hides the window in the tray.
+The native window and statistics dialog should show **0.9.0-alpha.13**. If an older version appears, click **退出 Prism**, update all desktop/Start-menu/pinned shortcuts and open the current EXE. X only hides the window in the tray.
 
 ## Startup and connection
 
@@ -56,3 +56,7 @@ Use a separate source checkout and **npm ci --include=dev --ignore-scripts**. Bu
 Include Windows, Codex and Prism versions, the connection state, reproduction steps and a short relevant error. Remove chat bodies, API keys, account details, personal paths and private usage data from reports. Do not upload raw logs or the numeric index.
 
 See [Privacy](Privacy-and-Permissions.md), [FAQ](FAQ.md) and [Development](Development.md).
+
+## Historical token total decreased
+
+Alpha.12 and earlier indexed current source logs, so removed/rewritten logs could reduce totals. Alpha.13 retains collected events and adds automatic backups. Upgrade before cleaning logs. A missing starting cumulative baseline cannot safely be guessed. Use tray **恢复历史用量…** only with an original supported numeric cache; inconsistent rows stay held. [Retention and recovery tutorial](Usage-History.md).

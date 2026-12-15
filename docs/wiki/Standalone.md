@@ -1,4 +1,4 @@
-# Install Prism Standalone 0.9.0-alpha.12
+# Install Prism Standalone 0.9.0-alpha.13
 
 **Windows x64 preview. Codex is the only external application required.** Prism includes its own runtime, loader, tray app and native statistics collector. Open the extracted EXE; the runtime is included.
 
@@ -6,10 +6,10 @@
 
 Follow the [illustrated installation and feature tour](Illustrated-Guide.md) for all ten new screenshots.
 
-Open the [alpha.11 release](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.12) and download:
+Open the [alpha.13 release](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.13) and download:
 
-- **Prism-Standalone-0.9.0-alpha.12-win-x64.zip** — runnable folder, runtime, English/Chinese guides, legal notices and corresponding source.
-- **Prism-Standalone-0.9.0-alpha.12-win-x64.zip.sha256** — checksum for that ZIP.
+- **Prism-Standalone-0.9.0-alpha.13-win-x64.zip** — runnable folder, runtime, English/Chinese guides, legal notices and corresponding source.
+- **Prism-Standalone-0.9.0-alpha.13-win-x64.zip.sha256** — checksum for that ZIP.
 
 Choose the runnable **win-x64.zip**, rather than **Source** or GitHub's automatic **Source code** archive.
 
@@ -41,7 +41,7 @@ Open the extracted **Prism.exe**.
 
 New launches use **127.0.0.1:9346**. An existing **9335** connection is reused only after checking listener ownership. Routine connection does not force-close your active chat. The separate [update action](Updates.md) restarts Prism/Codex only after native confirmation.
 
-Confirm **0.9.0-alpha.12**, **已连接 Codex**, and working palette/chart/shuffle buttons in Codex.
+Confirm **0.9.0-alpha.13**, **已连接 Codex**, and working palette/chart/shuffle buttons in Codex.
 
 ![Current control center](../images/standalone-control-center.png)
 
@@ -89,10 +89,11 @@ Historical usage uses the current reference snapshot. This does not reconstruct 
 
 The private directory **%LOCALAPPDATA%/Prism for Codex/Standalone/** contains:
 
-- **usage-v1.json**: numeric usage, model names, offsets and hashed source/session identifiers.
+- **usage-v2.json**: retained numeric usage, event timestamps, model names, offsets and hashed identifiers. The original v1 index is preserved.
+- **usage-backups/**: rolling/14 daily and migration/recovery checkpoints. Tray **恢复历史用量…** restores validated numeric source rows; see [history recovery](Usage-History.md).
 - **pricing.json**: optional local model rates.
 
-Chat bodies, prompts, tool arguments, keys and raw paths are not retained in that index or sent to statistics. Only day/model totals reach the renderer. Counts appear after Codex writes usage events. Missing baselines, invalid rows, unfinished writes or inaccessible files remain disclosed. Source-log deletion removes its contribution on a later scan.
+Chat bodies, prompts, tool arguments, keys and raw paths are not retained in that index or sent to statistics. Only day/model totals reach the renderer. Counts appear after Codex writes usage events. Missing baselines, invalid rows, unfinished writes or inaccessible files remain disclosed. Confirmed history survives source-log deletion or rewriting; source availability is disclosed. See [history retention and recovery](Usage-History.md).
 
 Appearance/settings and pictures use the existing Codex browser storage. Preview profiles are separate. New Alcy pictures require network requests; history restoration is offline.
 

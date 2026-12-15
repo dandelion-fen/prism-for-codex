@@ -10,7 +10,7 @@ The loopback DevTools connection can control the local Codex page. Use a trusted
 
 Prism reads raw local log bytes under **CODEX_HOME/sessions** and **archived_sessions**, defaulting to **~/.codex**, to extract timestamp/model/token metadata. Message text, instructions, tool arguments, keys and raw paths are not retained in the private index or sent to the statistics UI.
 
-The index **%LOCALAPPDATA%/Prism for Codex/Standalone/usage-v1.json** stores numeric counters, model names, offsets and hashed identifiers. Only day/model aggregates reach the renderer. Scans run at startup, refresh and every 30 seconds. Deleting source logs removes their contribution on a later scan.
+The index **%LOCALAPPDATA%/Prism for Codex/Standalone/usage-v2.json** stores numeric counters, event timestamps, model names, offsets and hashed identifiers. Only day/model aggregates reach the renderer. Scans run at startup, refresh and every 30 seconds. Confirmed events survive source-log deletion or rewriting. Automatic local backups and recovery checkpoints are stored in usage-backups; the original v1 file is preserved. [Retention and recovery](Usage-History.md).
 
 ## Update checks and confirmed installation
 

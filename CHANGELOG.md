@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0-alpha.13 — 2026-12-15
+
+- Retain confirmed numeric token history after source-log deletion, moves, truncation or rewriting; disclose source availability and conflicting rewritten counts.
+- Migrate to a separate v2 ledger while preserving v1. Add rolling/14 daily backups, recovery checkpoints and validated startup fallback without replacing damaged evidence with empty totals.
+- Add tray recovery for consistent timestamped schema-v6 numeric source rows with duplicate/fork checks and held ambiguity; preserve local numeric recovery reports.
+- Show retained/recovered history and backup status in date/model-filtered homepage/detail views. Keep reference prices and local settings independent.
+
 ## 0.9.0-alpha.12 — GPT-6.3 Astra and automatic official prices — 2026-12-14
 
 - Add exact-ID gpt-6.3-astra at $8 input / $0.40 cached input / $40 output per million tokens, verified from the official announcement; preserve older entries' original verification dates.

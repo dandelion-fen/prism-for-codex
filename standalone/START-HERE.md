@@ -6,7 +6,7 @@
 
 **Introduced in alpha.10:** drag the toolbar by its left handle, minimize it using the right minus button, and click the remaining Prism icon to expand it. The minimized entry is draggable too. Positions and minimized state save locally. Use **更多 → 快捷栏 → 恢复默认位置**, double-click the handle, or press Home on the handle/entry to reset. The old gray caption-backing rectangle was removed; Codex retains its native window controls. See **source/docs/wiki/Toolbar.md**.
 
-Version **0.9.0-alpha.12**, Windows x64. This local build adds verified official Standard reference prices without requiring an imported catalog. It retains the alpha.3 daily historical costs, redesigned alpha.2 window/icon and independent loader/collector from alpha.1.
+Version **0.9.0-alpha.13**, Windows x64. This local build adds verified official Standard reference prices without requiring an imported catalog. It retains the alpha.3 daily historical costs, redesigned alpha.2 window/icon and independent loader/collector from alpha.1.
 
 **Introduced in alpha.8:** **检查更新** appears in the native footer and tray. Startup checks public GitHub release metadata once. You explicitly confirm download, verification and restart of both Prism and Codex. Updates retain the current executable path and old-folder backup, with startup acknowledgement and attempted rollback. Save drafts and finish tasks first. See **source/docs/wiki/Updates.md**. Alpha.4–alpha.7 need this one-time manual installation before the new button exists.
 
@@ -34,7 +34,7 @@ The existing themes, glass effects, optical field, task lighting, local wallpape
 
 **Native usage** scans `%CODEX_HOME%/sessions` and `archived_sessions`, or `~/.codex` when CODEX_HOME is unset. It processes token-count events and model metadata, not account/quota APIs. It scans on start, on refresh, and every **30 seconds** while Prism is running. The newest modified logs are prioritized; the first large history scan can span several passes. Counts update when Codex actually writes usage events, not during every streamed token.
 
-Prism keeps a private incremental index under `%LOCALAPPDATA%/Prism for Codex/Standalone/usage-v1.json`. The index stores hashed source/session identifiers, offsets, model names and numeric usage; no chat text, prompts, tool arguments, keys or raw paths. Only day/model totals reach the renderer. Fork copies and repeated cumulative totals are deduplicated. Deleting source logs removes their contributions on a later scan, so export a private backup if you need to retain those statistics. Logs with missing baselines, malformed token rows, incomplete writes or unsupported layouts are disclosed as incomplete.
+Prism keeps a private incremental index under `%LOCALAPPDATA%/Prism for Codex/Standalone/usage-v2.json`. The index stores hashed source/session identifiers, offsets, model names and numeric usage; no chat text, prompts, tool arguments, keys or raw paths. Only day/model totals reach the renderer. Fork copies and repeated cumulative totals are deduplicated. Confirmed history survives source deletion and rewriting. The separate usage-backups folder retains a rolling previous ledger, 14 daily checkpoints and migration/recovery checkpoints. The original v1 file is preserved. Logs with missing baselines, malformed token rows, incomplete writes or unsupported layouts are disclosed as incomplete.
 
 ## Reference prices / 参考费用
 

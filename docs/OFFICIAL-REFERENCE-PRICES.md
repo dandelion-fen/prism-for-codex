@@ -1,4 +1,4 @@
-# Official Standard reference prices — 0.9.0-alpha.12
+# Official Standard reference prices — 0.9.0-alpha.13
 
 Alpha.12 adds GPT-6.3 Astra and validated background official-source discovery. The old six-entry snapshot is retained with its original verification dates; new official entries take precedence without overwriting user supplements.
 

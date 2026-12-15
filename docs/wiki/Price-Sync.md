@@ -1,6 +1,6 @@
 # Automatic Official Model Prices
 
-**Available in Prism 0.9.0-alpha.12.** Prism checks public official sources for new exact model IDs and Standard text-token reference rates. Validated entries apply to collected historical tokens without reinstalling Prism or restarting Codex.
+**Available since Prism 0.9.0-alpha.12.** Prism checks public official sources for new exact model IDs and Standard text-token reference rates. Validated entries apply to collected historical tokens without reinstalling Prism or restarting Codex.
 
 ## GPT-6.3 Astra
 

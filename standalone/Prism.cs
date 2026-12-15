@@ -56,7 +56,7 @@ namespace PrismStandalone {
     }
 
     public sealed class PrismWindow : Form {
-        public const string Version="0.9.0-alpha.12";
+        public const string Version="0.9.0-alpha.13";
         private static readonly Color Canvas=Color.FromArgb(15,18,26), Surface=Color.FromArgb(22,27,38),
             Border=Color.FromArgb(40,48,64), Ink=Color.FromArgb(234,239,249), Muted=Color.FromArgb(147,159,182),
             Accent=Color.FromArgb(155,171,255), Green=Color.FromArgb(112,218,180), Amber=Color.FromArgb(234,188,119);
@@ -111,6 +111,7 @@ namespace PrismStandalone {
             menu.Items.Add("打开 Prism",null,delegate{Restore();});menu.Items.Add("刷新用量",null,delegate{Send("scan");});
             menu.Items.Add("同步官方参考价",null,delegate{Send("sync-prices");});
             menu.Items.Add("导入已有本地参考价",null,delegate{Send("import-prices");});
+            menu.Items.Add("恢复历史用量…",null,delegate{RecoverUsage();});
             updateMenuItem=new ToolStripMenuItem("检查更新");updateMenuItem.Click+=delegate{Restore();CheckOrInstallUpdate();};menu.Items.Add(updateMenuItem);
             menu.Items.Add(new ToolStripSeparator());menu.Items.Add("退出 Prism",null,delegate{Exit();});
             tray=new NotifyIcon{Text="Prism for Codex",Icon=Icon??SystemIcons.Application,Visible=!preview,ContextMenuStrip=menu};
@@ -261,7 +262,7 @@ namespace PrismStandalone {
                 partial=value.ContainsKey("incomplete")&&Convert.ToBoolean(value["incomplete"]);usageError=false;
                 DateTime time;scannedAt=value.ContainsKey("scannedAt")&&DateTime.TryParse(Convert.ToString(value["scannedAt"]),null,DateTimeStyles.RoundtripKind,out time)?time:DateTime.Now;
                 scanNote=partial?"部分旧日志缺少完整基线；仍展示已收集的用量。":"已扫描本机的用量事件。";
-            }else if(kind=="prices")ShowNotice(message);
+            }else if(kind=="prices"||kind=="usage-recovery")ShowNotice(message);
             else if(kind=="usage-warning"||kind=="warning"){usageError=true;scanNote=message;ShowNotice(message);}
             else if(kind=="connected"||kind=="connecting"||kind=="starting"||kind=="waiting"||kind=="paused"||kind=="error"||kind=="stopped"){
                 connectionState=kind;connectionDetail=message;if(kind=="waiting"||kind=="error")ShowNotice(message);}
@@ -275,6 +276,17 @@ namespace PrismStandalone {
             if(updateVersion.Length==0){Send("check-update");return;}
             if(MessageBox.Show(this,"将下载并校验 Prism "+updateVersion+"，随后自动退出并重启 Prism 和 Codex。\n\n请先保存未发送内容并完成正在执行的任务。更新会保留原程序路径、设置、壁纸及本地统计，并备份旧版文件。\n\n是否继续更新并重启？","Prism 更新",MessageBoxButtons.YesNo,MessageBoxIcon.Information,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
             Send("install-update");
+        }
+        private void RecoverUsage(){
+            if(preview){ShowNotice("界面预览：此处不会恢复真实用量。");return;}
+            using(var picker=new OpenFileDialog{Title="选择旧版数字用量缓存（恢复前自动备份）",Filter="JSON 数字缓存 (*.json)|*.json",CheckFileExists=true,Multiselect=false}){
+                if(picker.ShowDialog(this)!=DialogResult.OK)return;
+                try{if(backend!=null&&!backend.HasExited){
+                    var value=new Dictionary<string,object>{{"action","recover-usage"},{"file",picker.FileName}};
+                    backend.StandardInput.WriteLine(new JavaScriptSerializer().Serialize(value));backend.StandardInput.Flush();
+                    ShowNotice("正在核对旧数字明细，恢复前会先备份历史账本。");
+                }else ShowNotice("后台未连接，请重新打开 Prism。");}catch{ShowNotice("历史恢复请求未发送，请重新打开 Prism 后再试。");}
+            }
         }
         private void Send(string action){if(preview){ShowNotice("界面预览：此处不会连接真实 Codex。");return;}try{if(backend!=null&&!backend.HasExited){backend.StandardInput.WriteLine("{\"action\":\""+action+"\"}");backend.StandardInput.Flush();}}catch{ShowNotice("后台未连接，请重新打开 Prism。");}}
         private void Exit(){if(closing)return;closing=true;Send("exit");noticeTimer.Stop();try{if(backend!=null&&!backend.HasExited&&!backend.WaitForExit(5000))backend.Kill();}catch{}tray.Visible=false;tray.Dispose();Application.Exit();}

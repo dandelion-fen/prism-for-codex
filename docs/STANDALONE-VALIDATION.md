@@ -1,6 +1,10 @@
-# Standalone 0.9.0-alpha.12 validation — 2026-12-14
+# Standalone 0.9.0-alpha.13 validation — 2026-12-14
 
-The current publication uses **0.9.0-alpha.12**, adding GPT-6.3 Astra prices and automatic validated official-source synchronization while retaining the native-caption and toolbar changes. Companion stacking, seasonal decorations and confirmed updates remain available. Updater/process and companion acceptance use isolated fixtures; they are separate from the alpha.4 historical live-client reference below.
+The current publication uses **0.9.0-alpha.13**, adding GPT-6.3 Astra prices and automatic validated official-source synchronization while retaining the native-caption and toolbar changes. Companion stacking, seasonal decorations and confirmed updates remain available. Updater/process and companion acceptance use isolated fixtures; they are separate from the alpha.4 historical live-client reference below.
+
+## Alpha.13 retained-history checks — 2026-12-15
+
+Migration preserves the original v1 bytes and adds exact numeric identities to retained v2 events. Dedicated regressions cover source deletion/moves/rewrites/truncation, surviving copied forks after v1 migration, returned recovered sources, repeat imports, inconsistent/fork-inherited/future/malformed legacy evidence, corrupt-state fallback, fourteen-date backup rotation and backup failure preserving the current ledger. Private message text, raw paths and session IDs are excluded. The initial local-data rehearsal imported only consistent numeric source rows and a second pass added no events; that private rehearsal is not shipped.
 
 ## Passed checks
 
@@ -10,7 +14,7 @@ The current publication uses **0.9.0-alpha.12**, adding GPT-6.3 Astra prices and
 
 - Toolbar regression covers dedicated-handle drag, saved position, retained button clicks, minimized-entry drag, expansion/reload, edge clamping, keyboard/reset, cancellation, native-titlebar geometry changes, narrow-home manual/default placement, multiple pixel densities and teardown. No extra native caption backing is created; synthetic caption targets/text stay clickable and unobscured.
 
-- **150 shared + 38 standalone unit tests**: companion configuration migration/rail/tower/head-drop geometry and all calendar months plus token/calendar/model summaries, partial prices, genuine zero estimates, cumulative repeats, fork history, restarts/incremental offsets, partial writes, resets, byte budgets, source replacement/deletion, cancellation, junction rejection, private-text exclusion and optional local-price migration.
+- **198 unit tests**: companion configuration migration/rail/tower/head-drop geometry and all calendar months plus token/calendar/model summaries, partial prices, genuine zero estimates, cumulative repeats, fork history, restarts/incremental offsets, partial writes, resets, byte budgets, source replacement/deletion, cancellation, junction rejection, private-text exclusion and optional local-price migration.
 - Companion browser regression covers actual canvas pixels, petting, gaze/typing, verified working/waiting indicators, native input/send/attachment hit targets, independent drag, stationary partner, both stack orders, target feedback, carry/dismount, pointer cancellation, saved drag/keyboard/stack position, automatic/manual/off seasons, settings/reload, thread/home/narrow layouts, decorative mode, reduced motion, blur, idle sleep/wake, visibility, pause, missing composer and cleanup. No external requests or page errors are allowed.
 - Updater tests cover release/SemVer selection, approved origins, bounded streaming, SHA256/checksum mismatch, native update-button states and the CDP busy-state guard. Windows tests use generated dummy executables to exercise real process waiting, exact-path stop, replacement and startup acknowledgement; synthetic startup failures restore the previous directory. ZIP traversal/duplicates/runtime tampering are rejected before replacement. The user's real Codex is not restarted by these tests.
 - Official-price tests cover seven bundled exact IDs and discovered entries, priority over outdated local rates, preserved local catalogs, no arbitrary alias matching and historical calculations without a local catalog. Unknown identifiers remain unpriced.
@@ -42,7 +46,7 @@ Existing settings and wallpaper storage were retained. An earlier live standalon
 - This remains an **unsigned Windows x64 alpha**. Other Codex builds, first-ever startup conditions, nonstandard registration, Windows ARM64, macOS and Linux need separate acceptance.
 - Only persisted usage can be counted. Missing earlier cumulative baselines, malformed relevant rows, incomplete writes and inaccessible files remain disclosed; unknown data is not invented.
 - Fees use a bundled Standard / short-context reference snapshot, extended **2026-12-14** with GPT-6.3 Astra; older entries retain their **2026-12-08** verification dates. It does not reconstruct historical tariffs, actual speed tiers, long-context/cache-write/tool/regional charges or relay invoices. Unknown IDs are listed separately. Supported public official prices are now checked automatically, with cached fallback and visible partial/offline states; see [price synchronization](wiki/Price-Sync.md).
-- Source-log deletion removes its contribution on a later scan. The numeric index is not a permanent archive.
+- Confirmed history survives source deletion/rewriting in usage-v2.json. Rolling/14 daily backups and migration/recovery checkpoints stay local. Ambiguous legacy rows are held.
 - A new folder does not replace a running instance or every old shortcut. Exit fully and verify the loaded version.
 
 ## Reproduce

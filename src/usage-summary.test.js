@@ -1,10 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { MAX_DAYS, MAX_MODELS, normalizeSnapshot, todayInZone, shiftDay, selectUsageDays, summarize, describeUsageCache } from "./usage-summary.js";
+import { MAX_DAYS, MAX_MODELS, normalizeSnapshot, todayInZone, shiftDay, selectUsageDays, summarize, describeUsageCache, describeUsageHistory } from "./usage-summary.js";
 
 const row = (model = "model-a", values = {}) => ({ model, inputTokens: 100, cachedInputTokens: 60,
   outputTokens: 25, costUsd: 0.5, ...values });
 const snapshot = days => normalizeSnapshot({ schemaVersion: 1, status: "ready", days, timezone: "UTC" });
+
+test('durable history counts are bounded and selected by date/model without changing token totals',()=>{
+  const value=normalizeSnapshot({schemaVersion:1,status:'ready',collectedBy:'prism-native',history:{enabled:true,lastBackupAt:'2026-12-08T00:00:00Z'},
+    days:[{date:'2026-12-08',models:[row('a',{retainedTokens:99999,recoveredTokens:120}),row('b',{retainedTokens:-1,recoveredTokens:'bad'})]}]});
+  const all=summarize(value.days),a=summarize(value.days,'a');
+  assert.equal(all.totalTokens,250);assert.equal(all.retainedTokens,125);assert.equal(a.recoveredTokens,120);
+  assert.match(describeUsageHistory(value,a),/125 Token.*120 Token.*自动备份/);
+  assert.equal(describeUsageHistory(snapshot([]),a),'');
+});
 
 test("normalization validates schema, calendar dates and duplicate records", () => {
   for (const input of [null, {}, { schemaVersion: 2, status: "ready" }, { schemaVersion: 1, status: "other" }]) {

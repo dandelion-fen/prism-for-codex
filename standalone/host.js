@@ -45,7 +45,7 @@ async function scan() {
     });
     for (const session of sessions.values()) await session.notifyUsage().catch(() => {});
     return value;
-  } catch { status('usage-warning', '本机用量扫描未完成；请检查本地日志权限后重试。'); }
+  } catch { status('usage-warning', '本机用量扫描或历史备份未完成，原账本已保留；请检查数据目录、备份及权限后重试。'); }
   finally { scanning = false; }
 }
 async function prepareConnection() {
@@ -117,6 +117,10 @@ async function main() {
   } catch { /* Optional migration never blocks token collection. */ }
   if (process.argv.includes('--scan')) { await scan(); return; }
   if (process.argv.includes('--sync-prices')) { await syncPrices(true); return; }
+  if (process.argv.includes('--recover-usage')) {
+    const report = await usage.recoverLegacy(option('--recover-usage'), { preview: process.argv.includes('--preview-recovery') });
+    console.log(JSON.stringify({ kind: 'usage-recovery', ...report })); return;
+  }
   await priceSync.getCatalog();
   status('prices', `内置参考价已更新至 ${OFFICIAL_PRICE_DATE}（含 GPT-6.3 Astra）；后台每天检查官方更新。`);
   assets = { javascript: await readFile(path.join(root, 'renderer.js'), 'utf8'), css: await readFile(path.join(root, 'renderer.css'), 'utf8') };
@@ -130,7 +134,7 @@ async function main() {
     uiPid: Number(option('--ui-pid')), status, signal: lifecycle.signal });
   let updateTimer;
   input.on('line', async line => {
-    if (line.length > 128) return;
+    if (line.length > 8192) return;
     let value; try { value = JSON.parse(line); } catch { return; }
     if (updating && value.action !== 'exit') return;
     if (value.action === 'check-update') await updater.check();
@@ -151,6 +155,14 @@ async function main() {
       } finally { updating = false; }
     }
     else if (value.action === 'scan') await scan();
+    else if (value.action === 'recover-usage') {
+      try {
+        if (typeof value.file !== 'string' || value.file.length > 4096) throw Error('请选择本机数字缓存文件。');
+        const result = await usage.recoverLegacy(value.file);
+        status('usage-recovery', `历史恢复完成：新增 ${result.added} 条、${result.tokens.toLocaleString('zh-CN')} Token；重复 ${result.duplicate} 条，待核查 ${result.heldSources} 项。`);
+        await scan();
+      } catch { status('usage-recovery', '历史恢复未执行或未完成，已有用量和恢复前备份已保留；请等待补扫结束，并检查缓存格式与权限。'); }
+    }
     else if (value.action === 'sync-prices') await syncPrices(true);
     else if (value.action === 'connect') await connect();
     else if (value.action === 'import-prices') {

@@ -37,6 +37,8 @@ export function normalizeSnapshot(input) {
       knownModels.add(model);
       models.push({ model, inputTokens, cachedInputTokens, outputTokens,
         totalTokens: inputTokens + outputTokens, costUsd: safeNumber(row.costUsd),
+        retainedTokens: Math.min(inputTokens + outputTokens, safeInteger(row.retainedTokens) || 0),
+        recoveredTokens: Math.min(inputTokens + outputTokens, safeInteger(row.recoveredTokens) || 0),
         priceVerifiedAt: isoDate(row.priceVerifiedAt) ? row.priceVerifiedAt : null,
         priceBasis: ['official-standard', 'local-reference'].includes(row.priceBasis) ? row.priceBasis : 'unavailable' });
     }
@@ -48,6 +50,13 @@ export function normalizeSnapshot(input) {
     incomplete: input.incomplete === true || truncated, scannedAt: text(input.scannedAt, 40),
     fetchedAt: text(input.fetchedAt, 40), timezone: text(input.timezone, 80),
     officialPriceDate: input.collectedBy === 'prism-native' && isoDate(input.officialPricing?.bundledAt || input.officialPricing?.verifiedAt) ? (input.officialPricing.bundledAt || input.officialPricing.verifiedAt) : null,
+    history: input.collectedBy === 'prism-native' && input.history?.enabled === true ? {
+      enabled: true, recoveredFromBackup: input.history.recoveredFromBackup === true,
+      lastBackupAt: text(input.history.lastBackupAt, 40), error: input.history.error === true,
+      retainedEvents: safeInteger(input.history.retainedEvents) || 0,
+      missingSources: safeInteger(input.history.missingSources) || 0,
+      conflicts: safeInteger(input.history.conflicts) || 0,
+    } : null,
     priceSync: input.collectedBy === 'prism-native' && input.officialPricing?.automatic === true ? {
       status: ['ready', 'partial', 'offline', 'bundled'].includes(input.officialPricing.status) ? input.officialPricing.status : 'offline',
       checkedAt: text(input.officialPricing.checkedAt, 40), modelCount: Math.min(256, safeInteger(input.officialPricing.modelCount) || 0),
@@ -85,6 +94,19 @@ export function describeUsageCache(snapshot, now = new Date()) {
     (snapshot.collectedBy === "prism-native" ? "Prism 内置采集 · 本机日志 · 自动更新" : "Prism 本地缓存 · 只读") };
 }
 
+export function describeUsageHistory(snapshot, summary) {
+  if (!snapshot?.history) return '';
+  const fmt = new Intl.NumberFormat('zh-CN');
+  const notes = ['历史用量已持久保留'];
+  if (summary?.retainedTokens) notes.push(`所选范围含源日志已缺失或重写的历史 ${fmt.format(summary.retainedTokens)} Token`);
+  if (summary?.recoveredTokens) notes.push(`旧数字明细恢复 ${fmt.format(summary.recoveredTokens)} Token`);
+  if (snapshot.history.conflicts) notes.push('日志计数冲突，保留原记录待核查');
+  if (snapshot.history.recoveredFromBackup) notes.push('本次已从有效备份恢复账本');
+  if (snapshot.history.lastBackupAt) notes.push('自动备份已启用');
+  if (snapshot.history.error) notes.push('备份未完成，请查看 Prism 活动记录');
+  return notes.join(' · ') + '。';
+}
+
 export function shiftDay(value, amount) {
   const date = new Date(`${value}T00:00:00Z`);
   date.setUTCDate(date.getUTCDate() + amount);
@@ -106,7 +128,7 @@ export function selectUsageDays(snapshot, range, now = new Date()) {
 
 export function summarize(days, chosenModel) {
   const models = new Map();
-  const empty = () => ({ inputTokens: 0, cachedInputTokens: 0, outputTokens: 0, totalTokens: 0,
+  const empty = () => ({ inputTokens: 0, cachedInputTokens: 0, outputTokens: 0, totalTokens: 0, retainedTokens: 0, recoveredTokens: 0,
     costUsd: 0, missingCost: false, rows: 0, pricedRows: 0 });
   const result = empty();
   const totals = [];
@@ -116,7 +138,7 @@ export function summarize(days, chosenModel) {
       if (chosenModel && row.model !== chosenModel) continue;
       const value = models.get(row.model) || { model: row.model, ...empty() };
       for (const target of [result, daily, value]) {
-        for (const key of ["inputTokens", "cachedInputTokens", "outputTokens", "totalTokens"]) target[key] = add(target[key], row[key]);
+        for (const key of ["inputTokens", "cachedInputTokens", "outputTokens", "totalTokens", "retainedTokens", "recoveredTokens"]) target[key] = add(target[key], row[key] || 0);
         if (row.costUsd === null) target.missingCost = true;
         else { target.costUsd = add(target.costUsd, row.costUsd); target.pricedRows++; }
         target.rows++;
