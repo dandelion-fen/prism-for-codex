@@ -2,7 +2,7 @@
  * Modified 2026-12-10: configurable bundled pixel companions and lifecycle. */
 import "./style.css";
 import { createElement, Palette, Image as ImageIcon, SlidersHorizontal, X, Upload,
-  Pause, Play, Trash2, RotateCcw, Download, Check, Sparkles, BarChart3, Shuffle, ChevronDown, History, GripVertical, Minus } from "lucide";
+  Pause, Play, Trash2, RotateCcw, Download, Check, Sparkles, BarChart3, Wallet, Shuffle, ChevronDown, History, GripVertical, Minus } from "lucide";
 import { DEFAULT_CONFIG, THEMES, normalizeConfig, resolvePalette } from "./config.js";
 import { readWallpaper, saveWallpaper, saveRandomWallpaper, readLocalWallpaper, removeWallpaper, prepareWallpaper,
   readRandomHistory, restoreRandomWallpaper } from "./storage.js";
@@ -19,6 +19,7 @@ import { requestRandomWallpaper } from "./random-wallpaper-client.js";
 import { createDockControls } from "./dock.js";
 import { createMascots } from "./mascots.js";
 import { createApiQuotaPanel } from "./api-quotas.js";
+import { activeQuota, quotaGauge } from "./quota-gauge.js";
 
 const KEY = "codex-tweaks:prism-local:v1";
 const RUNTIME = Symbol.for("codex-tweaks.prism-local.runtime");
@@ -90,8 +91,25 @@ export function activate({ api, onCleanup, node, usageSource, wallpaperSource, n
   const dockToggle = iconButton(Minus, "最小化 Prism 快捷栏", () => {}, "pl-dock-toggle");
   const openButton = iconButton(Palette, "Prism Local 外观", openDialog, "pl-open");
   const usageButton = iconButton(BarChart3, "Prism 用量统计", openUsage, "pl-usage-open");
-  const quotaPanel = createApiQuotaPanel({ root, invoke: (method, params) => node?.invoke ? node.invoke(method, params) : Promise.reject(Error('unavailable')) });
-  const quotaButton = iconButton(BarChart3, "Prism API 额度", () => { closeDialog(); usageDashboard.close(); quotaPanel.open(); }, "pl-quota-open");
+  const showQuotas = () => { closeDialog(); usageDashboard.close(); quotaPanel.open(); };
+  const quotaRing = element('button', 'pl-icon pl-quota-ring'); quotaRing.type = 'button'; quotaRing.hidden = true;
+  quotaRing.addEventListener('click', showQuotas);
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); svg.setAttribute('viewBox', '0 0 36 36'); svg.setAttribute('aria-hidden', 'true');
+  for (const name of ['track', 'value']) { const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    for (const [k,v] of Object.entries({cx:18,cy:18,r:14,pathLength:100,fill:'none','stroke-width':3})) circle.setAttribute(k,String(v));
+    circle.setAttribute('class','pl-quota-ring-'+name); svg.append(circle); }
+  const ringText = element('span', 'pl-quota-ring-text'); quotaRing.append(svg, ringText);
+  const quotaPanel = createApiQuotaPanel({ root, invoke: (method, params) => node?.invoke ? node.invoke(method, params) : Promise.reject(Error('unavailable')),
+    onSnapshot(value) {
+      const account = activeQuota(value); quotaRing.hidden = !account;
+      if (!account) return;
+      const gauge = quotaGauge(account); quotaRing.dataset.state = gauge.state; quotaRing.dataset.stale = String(gauge.stale);
+      quotaRing.style.setProperty('--quota-remaining', String(gauge.percent ?? 0)); ringText.textContent = gauge.display;
+      const amount = gauge.remaining == null ? '额度未知' : `${gauge.label} 剩余 ${gauge.remaining.toFixed(2)} / ${gauge.limit.toFixed(2)} ${gauge.unit}`;
+      const label = `${account.name} · ${gauge.percent == null ? '剩余比例未知' : '剩余 '+gauge.display+'%'}${gauge.stale ? ' · 上次数据，待刷新' : ''}`;
+      quotaRing.setAttribute('aria-label','当前 API 额度：'+label); quotaRing.title = label+'\n'+amount+'\n点击查看 API 额度'; quotaRing.dataset.tip = label;
+    } });
+  const quotaButton = iconButton(Wallet, "Prism API 额度", showQuotas, "pl-quota-open");
   const pauseButton = iconButton(Pause, "暂停视觉效果", () => update({paused: !state.paused}));
   const randomButton = iconButton(Shuffle, "随机换一张背景", () => void loadRandomWallpaper(), "pl-random-open");
   const randomTools = element("div", "pl-random-tools");
@@ -102,7 +120,7 @@ export function activate({ api, onCleanup, node, usageSource, wallpaperSource, n
   cancelRandomButton.dataset.randomCancel = ""; cancelRandomButton.hidden = true;
   const dockNotice = element("div", "pl-dock-notice");
   dockNotice.setAttribute("role", "status"); dockNotice.hidden = true;
-  dock.append(dockHandle, openButton, usageButton, ...(node?.invoke ? [quotaButton] : []), randomTools, cancelRandomButton, pauseButton, dockToggle, dockNotice);
+  dock.append(dockHandle, openButton, usageButton, ...(node?.invoke ? [quotaButton, quotaRing] : []), randomTools, cancelRandomButton, pauseButton, dockToggle, dockNotice);
   root.append(dock);
   const wallpaperHistory = createWallpaperHistory({root, anchor: randomTools, trigger: randomButton, toggle: historyToggle,
     load: () => readRandomHistory({signal: imageOperations.signal}), apply: restoreHistoryWallpaper,

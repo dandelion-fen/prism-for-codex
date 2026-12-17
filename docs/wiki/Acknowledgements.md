@@ -22,6 +22,8 @@ The recorded baseline is **2.19.19**, snapshot `7f4d57b961cbc7ee41c8802a4d47a0f1
 
 ## Additional components and services
 
+**[CC Switch](https://github.com/farion1231/cc-switch)** — Jason Young and contributors. Alpha.15's fixed account-selection action and selected-state presentation are inspired by ProviderCardActions at **94ce2d6971c2e801b3372c57d739dde4ad8dd110**, reviewed 2026-12-17. This is an interaction reference; Prism's C#/JavaScript controls are independently implemented and no upstream routing or source component is bundled.
+
 **[Win-CodexBar](https://github.com/nesszer/Win-CodexBar)** — nesszer and upstream contributors, including the MIT copyright credit to Peter Steinberger. Reviewed sub2api protocol/path and fixtures at `76812ee1848f3e2c101b1389733bceaa0a154d47` on 2026-12-17. Prism adds its own JavaScript adapter, native DPAPI credential management and multi-profile/current-use UI; it does not bundle the upstream application or claim all its providers. [Preserved MIT notice](https://github.com/dandelion-fen/prism-for-codex/blob/main/LICENSE-WIN-CODEXBAR) · [API quota guide](API-Quotas.md).
 
 | Project / resource | Credit and role | Recorded notice |

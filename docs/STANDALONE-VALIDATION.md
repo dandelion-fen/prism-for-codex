@@ -1,6 +1,10 @@
-# Standalone 0.9.0-alpha.14 validation — 2026-12-17
+# Standalone 0.9.0-alpha.15 validation — 2026-12-17
 
-The current publication uses **0.9.0-alpha.14**, adding independent multi-API sub2api quotas and manual current-use marking. The earlier token-history ledger, official price sync, native-caption/toolbar changes, companions and updater remain available.
+The current publication uses **0.9.0-alpha.15**, adding redesigned API cards and a conditional remaining-quota toolbar ring. The earlier token-history ledger, official price sync, native-caption/toolbar changes, companions and updater remain available.
+
+## Alpha.15 selection and remaining ring — 2026-12-17
+
+**213 unit tests** (156 shared + 57 standalone), including exact >20 / >0–20 / zero thresholds, unknown limits/wallet-only, authoritative remaining, tightest-window choice, stale readings, explicit saved selection and deleted accounts. Browser checks cover hidden-before-selection, delayed save feedback, exclusive switch, clear/hide, green/orange/red/<1/unknown states, stale tooltip, ring click, narrow/light layout, reload and full cleanup. Native selection/clear and redesigned card/editor snapshots plus encrypted-vault checks passed. Toolbar dragging/minimization regression and 100/125/150/200% main-window layouts passed. Screenshots use synthetic data.
 
 ## Alpha.14 API quota checks — 2026-12-17
 

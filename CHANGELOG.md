@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0-alpha.15 — Quota cards and remaining ring — 2026-12-17
+
+- Redesign native and renderer quota cards with clear primary actions, prominent remaining percentage, grouped Today/total metrics and a native overflow menu.
+- Add a toolbar ring only for the selected API: green >20% remaining, orange >0–20%, red zero, gray unknown; show stale data explicitly and use the tightest known limit window.
+- Replace the duplicate quota chart icon with a wallet. Selection waits for saved state, persists across restart and never changes Codex routing.
+- Preserve encrypted account configuration, keys and usage ledgers. Add threshold, unknown/stale and active-selection regressions, expanded browser coverage and updated synthetic screenshots/tutorial.
+
 ## 0.9.0-alpha.14 — Multiple API quotas — 2026-12-17
 
 - Add up to 50 named sub2api API profiles with separate quota/remaining/wallet/subscription/today/total cards, bounded concurrent querying and last-success data on error.

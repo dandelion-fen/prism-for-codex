@@ -103,6 +103,6 @@ The conversation and usage values are fixtures. The background-tab picture is ge
 
 **toolbar-movable.png** and **toolbar-minimized.png** are isolated synthetic alpha.10 browser captures of the draggable toolbar and its collapsed entry. They contain no real chat or usage data. Native-caption actions are represented only by synthetic test targets; the screenshots do not prove native Windows button behavior.
 
-## API quota examples — alpha.14
+## API quota examples — alpha.15
 
-api-quota-native-synthetic.png and api-quotas-synthetic.png are generated on 2026-12-17 by the native quota preview and isolated CDP browser tests. Names, endpoints, amounts and errors are synthetic fixtures. No real keys, provider accounts, chats or private usage are included. They illustrate the implemented independent sub2api quota UI and manual current-use marker.
+api-quota-native-synthetic.png, api-quotas-synthetic.png and api-quota-toolbar-synthetic.png are generated on 2026-12-17 by the native quota preview and isolated CDP browser tests. Names, endpoints, amounts and errors are synthetic fixtures. No real keys, provider accounts, chats or private usage are included. They illustrate the redesigned sub2api quota cards, saved current selection and conditional toolbar remaining ring. Earlier versions of the first two pictures remain in Git history.

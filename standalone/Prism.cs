@@ -56,7 +56,7 @@ namespace PrismStandalone {
     }
 
     public sealed class PrismWindow : Form {
-        public const string Version="0.9.0-alpha.14";
+        public const string Version="0.9.0-alpha.15";
         private static readonly Color Canvas=Color.FromArgb(15,18,26), Surface=Color.FromArgb(22,27,38),
             Border=Color.FromArgb(40,48,64), Ink=Color.FromArgb(234,239,249), Muted=Color.FromArgb(147,159,182),
             Accent=Color.FromArgb(155,171,255), Green=Color.FromArgb(112,218,180), Amber=Color.FromArgb(234,188,119);
@@ -229,6 +229,8 @@ namespace PrismStandalone {
                     case"import":g.DrawLine(pen,10,2,10,12);g.DrawLines(pen,new[]{new PointF(6,8),new PointF(10,12),new PointF(14,8)});g.DrawLines(pen,new[]{new PointF(3,12),new PointF(3,17),new PointF(17,17),new PointF(17,12)});break;
                     case"book":g.DrawLines(pen,new[]{new PointF(10,17),new PointF(10,4),new PointF(3,2),new PointF(3,15),new PointF(10,17),new PointF(17,15),new PointF(17,2),new PointF(10,4)});break;
                     case"chart":g.DrawLine(pen,4,16,4,10);g.DrawLine(pen,10,16,10,4);g.DrawLine(pen,16,16,16,7);break;
+                    case"check":g.DrawLines(pen,new[]{new PointF(4,10),new PointF(8,14),new PointF(16,6)});break;
+                    case"plus":g.DrawLine(pen,10,4,10,16);g.DrawLine(pen,4,10,16,10);break;
                     case"exit":g.DrawLines(pen,new[]{new PointF(9,3),new PointF(3,3),new PointF(3,17),new PointF(9,17)});g.DrawLine(pen,8,10,18,10);g.DrawLines(pen,new[]{new PointF(14,6),new PointF(18,10),new PointF(14,14)});break;
                     case"minimize":g.DrawLine(pen,5,11,15,11);break;
                     case"maximize":g.DrawRectangle(pen,5,5,10,10);break;

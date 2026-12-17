@@ -62,5 +62,7 @@ For source-by-source attribution and earlier validation notes, see `PORTING.md`,
 
 - **0.9.0-alpha.11:** native Windows caption theme synchronization for the verified host, optional control, prior-setting restoration, reload recovery and same-origin multi-window coordination.
 
-- **0.9.0-alpha.14:** retained token history, automatic rolling/daily backups, startup recovery and explicit validated numeric-cache import. [Tutorial](Usage-History.md).
+- **0.9.0-alpha.13:** retained token history, automatic rolling/daily backups, startup recovery and explicit validated numeric-cache import. [Tutorial](Usage-History.md).
+- **0.9.0-alpha.14:** independent multi-API sub2api quotas and Windows-encrypted local key management.
+- **0.9.0-alpha.15:** redesigned API cards, saved current selection and a conditional remaining-quota toolbar ring. [Tutorial](API-Quotas.md).
 - **0.9.0-alpha.12:** GPT-6.3 Astra reference prices and validated startup/daily official-source discovery with manual sync, last-valid cache and historical repricing.
