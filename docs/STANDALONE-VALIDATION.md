@@ -1,6 +1,10 @@
-# Standalone 0.9.0-alpha.15 validation — 2026-12-17
+# Standalone 0.9.0-alpha.16 validation — 2026-12-17
 
-The current publication uses **0.9.0-alpha.15**, adding redesigned API cards and a conditional remaining-quota toolbar ring. The earlier token-history ledger, official price sync, native-caption/toolbar changes, companions and updater remain available.
+The current publication uses **0.9.0-alpha.16**, fixing saved profile delivery during startup and retaining the redesigned API cards and conditional remaining-quota toolbar ring. The earlier token-history ledger, official price sync, native-caption/toolbar changes, companions and updater remain available.
+
+## Alpha.16 saved-profile startup regression
+
+**214 unit tests** (156 shared + 58 standalone). An isolated bundled host receives a synthetic saved profile while loading a deliberately slow build-metadata fixture. Before the fix, the profile was lost; after moving input initialization and adding the native/backend ready event, it reaches the sanitized quota snapshot with its saved current selection and no key. Personal API keys/data are not used in that regression.
 
 ## Alpha.15 selection and remaining ring — 2026-12-17
 

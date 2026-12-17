@@ -2,7 +2,7 @@
 
 ## Check the running version
 
-The native window and statistics dialog should show **0.9.0-alpha.15**. If an older version appears, click **退出 Prism**, update all desktop/Start-menu/pinned shortcuts and open the current EXE. X only hides the window in the tray.
+The native window and statistics dialog should show **0.9.0-alpha.16**. If an older version appears, click **退出 Prism**, update all desktop/Start-menu/pinned shortcuts and open the current EXE. X only hides the window in the tray.
 
 ## Startup and connection
 

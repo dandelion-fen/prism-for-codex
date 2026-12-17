@@ -1,8 +1,8 @@
 # Prism for Codex — Start Here
 
-**Current: Prism Standalone 0.9.0-alpha.15 · Windows x64 preview**
+**Current: Prism Standalone 0.9.0-alpha.16 · Windows x64 preview**
 
-**[Download alpha.15](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.15) · [Install and connect](Standalone.md) · [Daily use](Daily-Use.md)**
+**[Download alpha.16](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.16) · [Install and connect](Standalone.md) · [Daily use](Daily-Use.md)**
 
 Prism combines themes, glass, wallpapers/history, conversation tools and local usage statistics in one independent application. **The runtime is bundled: extract the folder and open Prism.exe.** Install and sign in to Codex normally, then extract the full Prism portable ZIP and open **Prism.exe**.
 
@@ -48,7 +48,7 @@ Alpha.13 retains confirmed history and adds backups/recovery ([tutorial](Usage-H
 
 ## Verify your installation
 
-The control window and detailed usage dialog must show **0.9.0-alpha.15**. Prism should report **已连接 Codex**, and the Codex palette/chart/shuffle controls should respond. A downloaded new ZIP does not replace a running old instance. Exit Prism completely and update desktop, Start-menu and pinned shortcuts to the new EXE.
+The control window and detailed usage dialog must show **0.9.0-alpha.16**. Prism should report **已连接 Codex**, and the Codex palette/chart/shuffle controls should respond. A downloaded new ZIP does not replace a running old instance. Exit Prism completely and update desktop, Start-menu and pinned shortcuts to the new EXE.
 
 The current validation includes **188 unit tests** and companion/browser regressions. Native layouts have checks at 100/125/150/200%. The alpha.4 live-host verification remains an earlier reference; companion gestures are checked in an isolated synthetic Codex workspace. See [validation](https://github.com/dandelion-fen/prism-for-codex/blob/main/docs/STANDALONE-VALIDATION.md).
 

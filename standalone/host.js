@@ -136,11 +136,13 @@ async function main() {
   const scanTimer = setInterval(() => void scan(), 30000);
   const priceTimer = setInterval(() => void syncPrices(), 60 * 60 * 1000);
   const quotaTimer = setInterval(() => void quotas.refresh(), 60 * 1000);
-  const input = createInterface({ input: process.stdin });
   const build = JSON.parse(await readFile(path.join(path.dirname(root), 'BUILD-INFO.json'), 'utf8'));
   updater = createUpdater({ root: path.dirname(root), dataDir: defaultDataDir(), version: build.version,
     uiPid: Number(option('--ui-pid')), status, signal: lifecycle.signal });
   let updateTimer;
+  // Do not start consuming stdin until every synchronous handler can be attached.
+  // The native UI may send its saved accounts immediately after process start.
+  const input = createInterface({ input: process.stdin });
   input.on('line', async line => {
     if (line.length > 384 * 1024) return;
     let value; try { value = JSON.parse(line); } catch { return; }
@@ -192,6 +194,7 @@ async function main() {
   input.on('close', () => void quit());
   process.on('SIGINT', () => void quit()); process.on('SIGTERM', () => void quit());
   const priceStartTimer = setTimeout(() => void syncPrices(), 8000);
+  status('quota-ready', 'API 账户后台已就绪。');
   await scan();
   if (!exiting) await connect();
   if (!exiting) updateTimer = setTimeout(() => void updater.check(), 5000);

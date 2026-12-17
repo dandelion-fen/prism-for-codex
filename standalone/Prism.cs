@@ -56,7 +56,7 @@ namespace PrismStandalone {
     }
 
     public sealed class PrismWindow : Form {
-        public const string Version="0.9.0-alpha.15";
+        public const string Version="0.9.0-alpha.16";
         private static readonly Color Canvas=Color.FromArgb(15,18,26), Surface=Color.FromArgb(22,27,38),
             Border=Color.FromArgb(40,48,64), Ink=Color.FromArgb(234,239,249), Muted=Color.FromArgb(147,159,182),
             Accent=Color.FromArgb(155,171,255), Green=Color.FromArgb(112,218,180), Amber=Color.FromArgb(234,188,119);
@@ -250,7 +250,7 @@ namespace PrismStandalone {
                 backend.OutputDataReceived+=delegate(object sender,DataReceivedEventArgs e){if(e.Data!=null)Receive(e.Data);};backend.ErrorDataReceived+=delegate{};
                 backend.EnableRaisingEvents=true;backend.Exited+=delegate{Receive("{\"kind\":\"stopped\",\"message\":\"Prism 后台已停止。\"}");};
                 backend.Start();backend.BeginOutputReadLine();backend.BeginErrorReadLine();
-                try{quotaConfig=QuotaVault.Load(Path.Combine(data,"api-accounts-v1.dpapi"));SendQuotaConfig();}
+                try{quotaConfig=QuotaVault.Load(Path.Combine(data,"api-accounts-v1.dpapi"));}
                 catch{quotaVaultOk=false;ShowNotice("API 密钥存储无法解密，原文件已保留。请在原 Windows 账户下恢复，或先备份该文件再重新配置。");}
             }catch{ApplyEvent(new Dictionary<string,object>{{"kind","error"},{"message","后台无法启动，请确认 app 与 runtime 文件夹完整。"}});}
         }
@@ -259,6 +259,7 @@ namespace PrismStandalone {
         private void ApplyEvent(Dictionary<string,object> value) {
             if(!value.ContainsKey("kind")||!value.ContainsKey("message"))return;
             string kind=Convert.ToString(value["kind"]),message=Convert.ToString(value["message"]);
+            if(kind=="quota-ready"){if(quotaVaultOk)SendQuotaConfig();return;}
             if(kind=="quotas"){object snapshot;if(value.TryGetValue("snapshot",out snapshot)){quotaSnapshot=snapshot as Dictionary<string,object>;if(quotaWindow!=null&&!quotaWindow.IsDisposed)quotaWindow.SetSnapshot(quotaSnapshot);}return;}
             if(kind=="quota-manage"){OpenQuotas();return;}
             if(kind=="quota-mark"){object marker;if(value.TryGetValue("activeId",out marker)){var copy=new JavaScriptSerializer().Deserialize<QuotaConfig>(new JavaScriptSerializer().Serialize(quotaConfig));copy.ActiveId=Convert.ToString(marker);SaveQuotaConfig(copy);}return;}

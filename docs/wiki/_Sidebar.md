@@ -1,8 +1,8 @@
-**Prism for Codex · alpha.15**
+**Prism for Codex · alpha.16**
 
 - [Home](Home)
 - [Illustrated Installation and Tour](Illustrated-Guide)
-- [Install Prism alpha.15](Standalone)
+- [Install Prism alpha.16](Standalone)
 - [Multiple API Quotas](API-Quotas)
 - [Daily Use and Updates](Daily-Use)
 - [Check for Updates](Updates)

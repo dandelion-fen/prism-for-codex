@@ -7,7 +7,7 @@ const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname,'..');
-const standaloneOut = process.env.PRISM_STANDALONE_OUT || path.join(root,'dist/Prism-Standalone-0.9.0-alpha.15-win-x64');
+const standaloneOut = process.env.PRISM_STANDALONE_OUT || path.join(root,'dist/Prism-Standalone-0.9.0-alpha.16-win-x64');
 const artifactDir = path.join(root,'tests/artifacts/standalone');
 async function listen(server) { await new Promise((resolve,reject)=>{ server.once('error',reject); server.listen(0,'127.0.0.1',resolve); }); return server.address().port; }
 async function main() {
@@ -127,7 +127,7 @@ async function main() {
     await page.getByRole('button',{name:'Prism 用量统计',exact:true}).click();
     await page.waitForFunction(()=>document.querySelector('.pl-usage-message')?.textContent.includes('Prism 内置采集'));
     assert.ok(calls.length>=1);
-    assert.equal(await page.locator('.pl-usage-build').innerText(),'0.9.0-alpha.15');
+    assert.equal(await page.locator('.pl-usage-build').innerText(),'0.9.0-alpha.16');
     assert.match(await page.locator('.pl-usage-pricing').innerText(),/官方 Standard/);
     assert.equal(await page.locator('.pl-usage-metric-value').nth(2).innerText(),'$2.05');
     assert.equal(await page.locator('.pl-usage-daily tbody tr').count(),1);

@@ -2,6 +2,8 @@
 
 Multi-account quotas were introduced in **0.9.0-alpha.14**. **Alpha.15** redesigns the cards and adds a conditional toolbar ring. Add multiple named API keys and monitor each separately. The adapter supports services implementing **sub2api `GET /v1/usage`**, referenced from [Win-CodexBar](https://github.com/nesszer/Win-CodexBar). The upstream application is not required.
 
+Use **alpha.16 or later** for reliable restoration of saved profiles and current selection at startup. Alpha.14/15 could miss the native window's first configuration message; the encrypted file was preserved. Upgrade and restart Prism to reload it without re-entering keys.
+
 ## Add your APIs
 
 1. Open **Prism.exe** and select **API 额度**. The tray also has **API 额度与账户…**.

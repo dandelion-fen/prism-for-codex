@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0-alpha.16 — Restore saved API profiles at startup — 2026-12-17
+
+- Fix input-handler initialization losing saved API configuration during asynchronous startup. Add a native/backend readiness handshake before sending profiles.
+- Preserve existing encrypted keys and current selection; include the alpha.15 card/ring redesign unchanged.
+- Add an isolated real-host regression demonstrating the pre-fix failure and post-fix profile/selection delivery without exposing keys.
+
 ## 0.9.0-alpha.15 — Quota cards and remaining ring — 2026-12-17
 
 - Redesign native and renderer quota cards with clear primary actions, prominent remaining percentage, grouped Today/total metrics and a native overflow menu.
