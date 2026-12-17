@@ -17,6 +17,7 @@
 - [Features](Features)
 - [FAQ](FAQ)
 - [Privacy and Permissions](Privacy-and-Permissions)
+- [Performance and Responsiveness](Performance)
 - [Troubleshooting](Troubleshooting)
 - [Development](Development)
 - [Quick Installation](Installation)

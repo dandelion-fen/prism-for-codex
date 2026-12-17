@@ -18,6 +18,16 @@ The native window and statistics dialog should show **0.9.0-alpha.17**. If an ol
 
 Prism does not force-close an active Codex chat. See [Installation](Installation.md) for startup steps.
 
+## Slow computer or Codex interface
+
+Start with [Performance and Responsiveness](Performance.md). Compare the toolbar's **暂停视觉效果** while repeating the same action; use the native **暂停增强**, then **退出 Prism**, for progressively broader isolation. Codex remains open. X only hides Prism in the tray.
+
+**持续环境波场**, **灵动 (Ultra)** motion, glass/image blur and task lighting can add rendering work. Task Manager should be checked during the slowdown, including system memory/paging and disk activity. Prism's visual work also runs inside Codex, so low **Prism.exe** or bundled **node.exe** CPU alone does not clear the effects. A short stall coinciding with an update does not establish a regression.
+
+## API name is correct in Prism but garbled inside Codex
+
+Use **alpha.17 or later**. Earlier versions could encode the native-to-backend input pipe using the Windows system code page while the backend expected UTF-8. Alpha.17 writes explicit UTF-8 for account settings and other native commands. When the saved name is correct in the native window, exit the old Prism instance and reopen the updated EXE; the encrypted profiles are reused. You do not need to rename that account, re-enter its key or change Windows' global code page. [API account help](API-Quotas.md).
+
 ## Statistics and reference costs
 
 Open **Prism 用量统计** and choose the intended date range and model. Refresh triggers a local scan; automatic scans also run every **30 seconds**.
@@ -53,7 +63,7 @@ Use a separate source checkout and **npm ci --include=dev --ignore-scripts**. Bu
 
 ## Report a problem
 
-Include Windows, Codex and Prism versions, the connection state, reproduction steps and a short relevant error. Remove chat bodies, API keys, account details, personal paths and private usage data from reports. Do not upload raw logs or the numeric index.
+Include Windows, Codex and Prism versions, the connection state, reproduction steps and a short relevant error. For slowness, add its duration, whole-computer versus Codex-only scope, effect settings and pause/on comparisons; see [Performance](Performance.md). Remove chat bodies, API keys, account details, personal paths and private usage data from reports. Do not upload raw logs or the numeric index.
 
 See [Privacy](Privacy-and-Permissions.md), [FAQ](FAQ.md) and [Development](Development.md).
 

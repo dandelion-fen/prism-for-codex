@@ -21,10 +21,12 @@
 | Random history | Hover/arrow expansion, persistent thumbnails, click to restore offline | Recent 30 distinct pictures / 64 MiB; oldest evicted, original local image backed up separately |
 | Inline usage | New-chat overview, six metrics, Today/model/date filters, 364-day heatmap | Prism collects recorded local events; yearly heatmap stays historical when Today is selected |
 | Detailed usage | Today/date/model filters, daily token/cost table with pagination, trends, heatmap, model table and cache ratio | No request timing, account quota, or provider-bill data; no zero is invented for a missing Today record |
-| [API quotas](API-Quotas.md) | Multiple named sub2api keys; independent quota/usage cards, encrypted local credentials, manual current-use marker and per-profile refresh | Requires the service's `/v1/usage`; no automatic Codex route switching or universal relay support |
+| [API quotas](API-Quotas.md) | Multiple named sub2api keys; independent quota/usage cards, encrypted local credentials, manual current-use marker, conditional remaining-quota ring and per-profile refresh | Requires the service's `/v1/usage`; no automatic Codex route switching or universal relay support |
 | Automatic official prices | Startup/daily discovery, manual sync, exact-ID validation and cached fallback | Official access/layout restrictions can leave partial or offline status; no guessed prices |
 | Message tools | Literal search, jump, Markdown export | Currently loaded visible user/assistant messages only |
 | Configuration | Local persistence, import/export, defaults, pause | Configuration export does not include wallpaper pixels |
+
+See [Performance and Responsiveness](Performance.md) for effect settings, the three pause/exit scopes and slowdown comparisons. Functional tests do not establish fixed resource budgets.
 
 ## Deliberately absent capabilities
 

@@ -2,7 +2,7 @@
 
 ## What does Prism do?
 
-Prism customizes the Codex desktop workspace with themes, glass effects, wallpapers, optical/task lighting, loaded-message tools and local token/cost statistics. It provides its own Windows control window, tray icon, runtime and local connection.
+Prism customizes the Codex desktop workspace with themes, glass effects, wallpapers, optical/task lighting, loaded-message tools, local token/cost statistics and optional multiple-API quota cards. It provides its own Windows control window, tray icon, runtime and local connection.
 
 ## What must I install?
 
@@ -22,11 +22,19 @@ Prism keeps known costs visible and lists unpriced model IDs. Seven bundled entr
 
 ## Does Prism need an API key?
 
-No API key is entered into Prism. It reads recorded local token events and uses a bundled price snapshot. Codex retains its normal account/API configuration. Reference fees are estimates, not balances or invoices.
+Local Token statistics and official reference-price estimates need no API key. Optional **API 额度** monitoring requires you to add a supported sub2api service address and its key in the native editor. Those credentials are encrypted locally with Windows DPAPI; the Codex page receives sanitized quota data, never keys. Prism does not change Codex's normal account/API configuration. The manual current-use marker does not switch the actual route. [Quota setup and limits](API-Quotas.md).
 
 ## Does Prism speed up model responses?
 
-Prism customizes the local interface. Model responses still depend on Codex and the configured model service. Animated effects use local resources; pause them to compare responsiveness on your machine.
+Prism customizes the local interface. Model responses still depend on Codex and the configured model service. Animated effects use local CPU/GPU and memory resources; pause them to compare responsiveness on your machine. [Performance settings and slowdown diagnosis](Performance.md).
+
+## Why is my Chinese API name garbled only inside Codex?
+
+Alpha.17 fixes a native/backend input-encoding mismatch. If the native window still shows the correct saved name, fully exit the old Prism and reopen alpha.17; existing encrypted accounts are retained. Renaming the profile or re-entering the key is unnecessary. See [Troubleshooting](Troubleshooting.md).
+
+## Is a short slowdown after updating proof of a Prism problem?
+
+Capture the slowdown, check system resources and compare visual effects on/off. Prism's effects run inside Codex too, so checking only Prism's two standalone processes is insufficient. A single recovery does not prove which application caused it. [Comparison steps and pause controls](Performance.md).
 
 ## Which platforms are supported?
 

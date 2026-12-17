@@ -6,7 +6,7 @@
 
 Follow the [illustrated installation and feature tour](Illustrated-Guide.md) for all ten new screenshots.
 
-Open the [alpha.14 release](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.17) and download:
+Open the [alpha.17 release](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.17) and download:
 
 - **Prism-Standalone-0.9.0-alpha.17-win-x64.zip** — runnable folder, runtime, English/Chinese guides, legal notices and corresponding source.
 - **Prism-Standalone-0.9.0-alpha.17-win-x64.zip.sha256** — checksum for that ZIP.

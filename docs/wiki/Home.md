@@ -4,7 +4,7 @@
 
 **[Download alpha.17](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.17) · [Install and connect](Standalone.md) · [Daily use](Daily-Use.md)**
 
-Prism combines themes, glass, wallpapers/history, conversation tools and local usage statistics in one independent application. **The runtime is bundled: extract the folder and open Prism.exe.** Install and sign in to Codex normally, then extract the full Prism portable ZIP and open **Prism.exe**.
+Prism combines themes, glass, wallpapers/history, conversation tools, local usage statistics and optional API quota monitoring in one independent application. **The runtime is bundled: extract the folder and open Prism.exe.** Install and sign in to Codex normally, then extract the full Prism portable ZIP and open **Prism.exe**.
 
 [![Prism workspace with all-records usage overview and stacked companions](../images/windows-live-prism-overview-20261211-preview.webp)](../images/windows-live-prism-overview-20261211.png)
 
@@ -12,12 +12,14 @@ Prism combines themes, glass, wallpapers/history, conversation tools and local u
 
 ## New user route
 
-New in alpha.15: [API cards and remaining ring](API-Quotas.md) — select an API with **设为当前** to show its remaining-quota circle in the toolbar; cancel selection to hide it. Green >20%, orange >0–20%, red zero. Existing keys remain in Windows-encrypted local storage.
+Alpha.17 fixes Chinese/multilingual API names and alpha.16 restores saved accounts after startup; existing encrypted profiles are reused. [Performance and responsiveness](Performance.md) covers lighter settings and pause comparisons.
+
+[API cards and remaining ring](API-Quotas.md) — select an API with **设为当前** to show its remaining-quota circle in the toolbar; cancel selection to hide it. Green >20%, orange >0–20%, red zero. Existing keys remain in Windows-encrypted local storage.
 
 1. [Illustrated Guide](Illustrated-Guide.md): download, launch and learn the controls with ten owner-supplied screenshots.
 2. [Standalone](Standalone.md): connection details and version checks.
 3. [Daily Use](Daily-Use.md): tray behavior, pause, update and old shortcuts.
-4. [Usage](Usage.md): appearance, wallpaper and conversation controls.
+4. [Usage](Usage.md): appearance, wallpaper and conversation controls; [Performance](Performance.md) for effect settings and slowdown diagnosis.
 5. [Usage Statistics](Usage-Statistics.md): native collection, historical daily costs and official reference prices.
 6. [Wallpapers](Wallpapers.md): Alcy downloads and offline history restoration.
 7. [Troubleshooting](Troubleshooting.md), [FAQ](FAQ.md) and [Privacy](Privacy-and-Permissions.md).
@@ -50,7 +52,7 @@ Alpha.13 retains confirmed history and adds backups/recovery ([tutorial](Usage-H
 
 The control window and detailed usage dialog must show **0.9.0-alpha.17**. Prism should report **已连接 Codex**, and the Codex palette/chart/shuffle controls should respond. A downloaded new ZIP does not replace a running old instance. Exit Prism completely and update desktop, Start-menu and pinned shortcuts to the new EXE.
 
-The current validation includes **188 unit tests** and companion/browser regressions. Native layouts have checks at 100/125/150/200%. The alpha.4 live-host verification remains an earlier reference; companion gestures are checked in an isolated synthetic Codex workspace. See [validation](https://github.com/dandelion-fen/prism-for-codex/blob/main/docs/STANDALONE-VALIDATION.md).
+The current validation includes **215 unit tests** and companion/browser regressions. Native layouts have checks at 100/125/150/200%. The alpha.4 live-host verification remains an earlier reference; companion gestures are checked in an isolated synthetic Codex workspace. These are functional checks, not performance benchmarks. See [validation](https://github.com/dandelion-fen/prism-for-codex/blob/main/docs/STANDALONE-VALIDATION.md).
 
 The build is an unsigned Windows x64 alpha. Other host versions and platforms need separate validation.
 

@@ -1,6 +1,6 @@
 # Prism for Codex
 
-**A standalone Windows companion for Codex Desktop: themes, glass effects, pixel companions, Alcy wallpaper history, conversation tools and local usage statistics.**
+**A standalone Windows companion for Codex Desktop: themes, glass effects, pixel companions, Alcy wallpaper history, conversation tools, local usage statistics and multiple API quota cards.**
 
 **Current version: 0.9.0-alpha.17 · Windows x64 preview**
 
@@ -26,13 +26,19 @@ Prism includes its own loader, tray application, Node runtime and native local t
 
 [![GitHub download entry highlighted by the owner](docs/images/install-download-entry-20261211-preview.webp)](docs/images/install-download-entry-20261211.png)
 
-*Owner-supplied download-page crop, provided on 2026-12-11. The screenshot still says alpha.10; use the alpha.11 Windows x64 ZIP linked above. Pick the runnable **win-x64.zip**, rather than **Source** or GitHub's automatic source archive.*
+*Owner-supplied download-page crop, provided on 2026-12-11. The screenshot still says alpha.10; use the alpha.17 Windows x64 ZIP linked above. Pick the runnable **win-x64.zip**, rather than **Source** or GitHub's automatic source archive.*
 
 [![Extracted portable folder with a red arrow pointing to Prism.exe](docs/images/install-prism-exe-20261211-preview.webp)](docs/images/install-prism-exe-20261211.png)
 
 *Double-click **Prism.exe** in the fully extracted folder. Keep **app/**, **runtime/** and the remaining supplied files beside it. Do not run inside the ZIP or copy only the EXE. [Full illustrated setup and first-use guide](docs/wiki/Illustrated-Guide.md).*
 
 **Upgrading:** replace desktop, Start-menu and pinned shortcuts with links to the new EXE. An old shortcut can keep launching alpha.1/alpha.2 even after you downloaded the new ZIP. Check the version in the control window and usage dialog. No daily compilation or installation is required.
+
+## Latest fixes and daily use
+
+**Alpha.17 fixes Chinese/multilingual API names appearing garbled in Codex cards and quota-ring tooltips.** Alpha.16 restores saved accounts and the current selection reliably after startup. Upgrade to alpha.17, fully exit the old Prism instance and reopen the current EXE; existing encrypted profiles are reused without renaming accounts or entering their keys again. [API setup and recovery](docs/wiki/API-Quotas.md).
+
+Appearance effects use local rendering resources. For a lighter configuration, turn off **持续环境波场**, choose **轻柔 / 标准** instead of **灵动 (Ultra)**, and lower **玻璃模糊**. The toolbar's **暂停视觉效果** provides a quick comparison while statistics remain available. **[Performance and responsiveness](docs/wiki/Performance.md)** explains settings, pause/exit differences and how to investigate a slowdown without restarting Codex.
 
 ## What Prism includes
 
@@ -134,7 +140,7 @@ The private numeric index is **%LOCALAPPDATA%/Prism for Codex/Standalone/usage-v
 | **退出 Prism** | Stop Prism and remove its enhancement; keep Codex running |
 | **检查更新 / 更新至 VERSION** | Check releases; confirm verified download, in-place update and restart of Prism/Codex |
 
-Closing the window keeps Prism in the tray. Existing Codex settings and wallpaper storage are reused; do not clear Codex site data to update. **Alpha.4–alpha.7 require a one-time manual upgrade to alpha.11 to obtain the updater.** Then use **检查更新** in the native footer/tray. Finish tasks and save drafts before confirming the automatic Prism/Codex restart; the visible activity guard cannot establish that every hidden task is idle. [Verification, backups and recovery](docs/wiki/Updates.md).
+Closing the window keeps Prism in the tray. Existing Codex settings and wallpaper storage are reused; do not clear Codex site data to update. **Alpha.4–alpha.7 require a one-time manual upgrade to the current portable version to obtain the updater.** Then use **检查更新** in the native footer/tray. Finish tasks and save drafts before confirming the automatic Prism/Codex restart; the visible activity guard cannot establish that every hidden task is idle. [Verification, backups and recovery](docs/wiki/Updates.md).
 
 [![Prism alpha.11 connected control window with Today usage and automatic collection](docs/images/windows-live-prism-control-center-alpha11-20261211-preview.webp)](docs/images/windows-live-prism-control-center-alpha11-20261211.png)
 
@@ -146,7 +152,7 @@ Closing the window keeps Prism in the tray. Existing Codex settings and wallpape
 - [Standalone setup, upgrade and recovery](docs/wiki/Standalone.md)
 - [Live screenshot gallery](docs/wiki/Screenshots.md)
 - [Daily use](docs/wiki/Daily-Use.md), [controls](docs/wiki/Usage.md), [statistics and prices](docs/wiki/Usage-Statistics.md)
-- [Troubleshooting](docs/wiki/Troubleshooting.md), [FAQ](docs/wiki/FAQ.md), [privacy](docs/wiki/Privacy-and-Permissions.md)
+- [Performance and responsiveness](docs/wiki/Performance.md), [troubleshooting](docs/wiki/Troubleshooting.md), [FAQ](docs/wiki/FAQ.md), [privacy](docs/wiki/Privacy-and-Permissions.md)
 - [Release notes](docs/RELEASE_NOTES-0.9.0-alpha.17.md), [changelog](CHANGELOG.md), [validation](docs/STANDALONE-VALIDATION.md)
 
 **Validated:** 156 shared + 59 standalone unit tests, native-caption/companion/history/Today browser regressions, independent CDP injection/RPC/reload/cleanup and native layout checks at 100/125/150/200%. Alpha.6 companions are tested in an isolated synthetic Codex workspace. Alpha.4 was previously verified in the actual reference Codex installation on **127.0.0.1:9346**, with a numeric estimate and historical daily cost rows. Reference host: **Windows x64, Codex 26.1201.5006.0**. This remains an unsigned preview; other Codex builds, ARM64, macOS and Linux are not established by that earlier check.

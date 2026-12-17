@@ -14,6 +14,8 @@ Start with [Installation](Installation.md), then [Daily Use](Daily-Use.md). Once
 | Minus / minimized Prism icon | `最小化 Prism 快捷栏` / `展开 Prism 快捷栏` | Collapse or expand the toolbar |
 | Palette — appearance | `Prism Local 外观` | Open the appearance control center |
 | Bar chart — usage | `Prism 用量统计` | Open the detailed token dashboard |
+| Wallet — API quotas | `Prism API 额度` | Open provider quota cards; **管理 API** opens the native editor |
+| Remaining-quota circle | Selected account / remaining percentage | Appears after **设为当前**; hover for amounts, click for details; [colors and selection](API-Quotas.md) |
 | Shuffle — wallpaper | `随机换一张背景` | Request one image in the selected category |
 | Arrow beside shuffle | `展开随机壁纸记录` | Open local random-image thumbnails; select one to restore |
 | Pause / play | `暂停视觉效果` / `恢复视觉效果` | Pause or restore visual styling and effects |
@@ -48,7 +50,7 @@ Controls initially float near the lower right. On a narrow **new-chat** screen t
 
 Automatic maps the native host brightness to Obsidian Dark or Daylight Crystal. On the verified Windows host, explicit presets also synchronize the native Codex appearance mode when **窗口按钮随主题适配** is enabled (default). Disabling it, pausing, choosing automatic mode or disconnecting normally restores the previous mode unless the user has since changed it. Other Codex windows share that native appearance setting. See [native contrast scope and recovery](Toolbar.md#native-window-button-contrast-alpha11). Native code and popup surfaces can differ between client versions.
 
-Pointer light and ripples are painted above the background image. They do not warp or move the original image. Ambient animation stops when idle by default; continuous ambient motion is an explicit option. Reduced-motion preferences limit or disable animation.
+Pointer light and ripples are painted above the background image. They do not warp or move the original image. Ambient animation stops when idle by default; continuous ambient motion is an explicit option. Reduced-motion preferences limit or disable animation. For lighter settings and a repeatable pause/on comparison, see [Performance and Responsiveness](Performance.md).
 
 ![Appearance control center](../images/settings.png)
 
