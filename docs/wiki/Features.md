@@ -66,4 +66,5 @@ For source-by-source attribution and earlier validation notes, see `PORTING.md`,
 - **0.9.0-alpha.14:** independent multi-API sub2api quotas and Windows-encrypted local key management.
 - **0.9.0-alpha.15:** redesigned API cards, saved current selection and a conditional remaining-quota toolbar ring. [Tutorial](API-Quotas.md).
 - **0.9.0-alpha.16:** reliable native/backend startup handshake restores saved API profiles and selection after restart.
+- **0.9.0-alpha.17:** explicit UTF-8 native/backend input preserves Chinese/multilingual API names and local paths.
 - **0.9.0-alpha.12:** GPT-6.3 Astra reference prices and validated startup/daily official-source discovery with manual sync, last-valid cache and historical repricing.

@@ -25,7 +25,7 @@ const invoke = (method, params) => new Promise((resolve, reject) => {
 const nativeAppearance = createHostNativeAppearance();
 cleanup = activate({ node: { invoke }, usageSource: { loadSnapshot: () => invoke('usage.snapshot') }, nativeAppearance });
 globalThis.__prismStandalone = {
-  version: '0.9.0-alpha.16',
+  version: '0.9.0-alpha.17',
   get nativeCaptionStatus() { return nativeAppearance.status; },
   dispose() {
     if (stopped) return;

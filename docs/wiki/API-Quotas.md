@@ -4,6 +4,8 @@ Multi-account quotas were introduced in **0.9.0-alpha.14**. **Alpha.15** redesig
 
 Use **alpha.16 or later** for reliable restoration of saved profiles and current selection at startup. Alpha.14/15 could miss the native window's first configuration message; the encrypted file was preserved. Upgrade and restart Prism to reload it without re-entering keys.
 
+Use **alpha.17 or later** for correct Unicode names on Windows. Older native-to-backend input could use the Windows code page while Node expected UTF-8, producing replacement characters only in Codex. The saved name remains intact; restarting the fixed version reloads it. No renaming or key re-entry is needed.
+
 ## Add your APIs
 
 1. Open **Prism.exe** and select **API 额度**. The tray also has **API 额度与账户…**.

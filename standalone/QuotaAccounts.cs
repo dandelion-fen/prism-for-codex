@@ -113,7 +113,7 @@ namespace PrismStandalone {
         protected override void OnPaint(PaintEventArgs e){base.OnPaint(e);var g=e.Graphics;g.ScaleTransform(UiScale,UiScale);g.SmoothingMode=SmoothingMode.AntiAlias;float w=Width/UiScale;
             using(var shape=PrismBrand.Rounded(new RectangleF(.5F,.5F,w-1,Height/UiScale-1),16))using(var fill=new SolidBrush(Surface))using(var border=new Pen(Current?Color.FromArgb(61,115,98):Color.FromArgb(39,48,65))){g.FillPath(fill,shape);g.DrawPath(border,shape);}
             using(var shape=PrismBrand.Rounded(new RectangleF(22,22,34,34),10))using(var fill=new SolidBrush(Color.FromArgb(36,44,66)))g.FillPath(fill,shape);
-            PrismWindow.TextAt(g,NameText.Length>0?NameText.Substring(0,1):"A",17,FontStyle.Bold,new RectangleF(31,28,24,24),Color.FromArgb(159,178,255));
+            PrismWindow.TextAt(g,NameText.Length>0?System.Globalization.StringInfo.GetNextTextElement(NameText):"A",17,FontStyle.Bold,new RectangleF(31,28,24,24),Color.FromArgb(159,178,255));
             PrismWindow.TextAt(g,NameText,16,FontStyle.Bold,new RectangleF(68,23,Math.Max(110,w-268),26),Ink);
             PrismWindow.TextAt(g,Address,10.5F,FontStyle.Regular,new RectangleF(68,49,w-100,20),Muted);
             PrismWindow.TextAt(g,StatusText,10.5F,FontStyle.Regular,new RectangleF(24,81,w-48,20),Failed?Color.FromArgb(229,168,74):Muted);

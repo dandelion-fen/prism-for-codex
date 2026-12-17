@@ -56,7 +56,7 @@ namespace PrismStandalone {
     }
 
     public sealed class PrismWindow : Form {
-        public const string Version="0.9.0-alpha.16";
+        public const string Version="0.9.0-alpha.17";
         private static readonly Color Canvas=Color.FromArgb(15,18,26), Surface=Color.FromArgb(22,27,38),
             Border=Color.FromArgb(40,48,64), Ink=Color.FromArgb(234,239,249), Muted=Color.FromArgb(147,159,182),
             Accent=Color.FromArgb(155,171,255), Green=Color.FromArgb(112,218,180), Amber=Color.FromArgb(234,188,119);
@@ -296,7 +296,7 @@ namespace PrismStandalone {
             catch{MessageBox.Show(this,"API 配置未保存，请检查数据目录权限。已有密钥文件保留。","API 额度",MessageBoxButtons.OK,MessageBoxIcon.Information);return false;}
         }
         private void SendQuotaConfig(){SendObject(new Dictionary<string,object>{{"action","quota-config"},{"config",new Dictionary<string,object>{{"activeId",quotaConfig.ActiveId},{"profiles",quotaConfig.Profiles.ConvertAll(p=>(object)new Dictionary<string,object>{{"id",p.Id},{"name",p.Name},{"baseUrl",p.BaseUrl},{"key",p.Key}})}}}});}
-        private void SendObject(object value){try{if(backend!=null&&!backend.HasExited){backend.StandardInput.WriteLine(new JavaScriptSerializer().Serialize(value));backend.StandardInput.Flush();}}catch{ShowNotice("后台未连接，请重新打开 Prism。");}}
+        private void SendObject(object value){try{if(backend!=null&&!backend.HasExited)BackendInput.WriteLine(backend,new JavaScriptSerializer().Serialize(value));}catch{ShowNotice("后台未连接，请重新打开 Prism。");}}
         private void CheckOrInstallUpdate(){
             if(preview){ShowNotice("界面预览：更新不会联网、安装或重启程序。");return;}
             if(!updateButton.Enabled)return;
@@ -310,12 +310,12 @@ namespace PrismStandalone {
                 if(picker.ShowDialog(this)!=DialogResult.OK)return;
                 try{if(backend!=null&&!backend.HasExited){
                     var value=new Dictionary<string,object>{{"action","recover-usage"},{"file",picker.FileName}};
-                    backend.StandardInput.WriteLine(new JavaScriptSerializer().Serialize(value));backend.StandardInput.Flush();
+                    BackendInput.WriteLine(backend,new JavaScriptSerializer().Serialize(value));
                     ShowNotice("正在核对旧数字明细，恢复前会先备份历史账本。");
                 }else ShowNotice("后台未连接，请重新打开 Prism。");}catch{ShowNotice("历史恢复请求未发送，请重新打开 Prism 后再试。");}
             }
         }
-        private void Send(string action){if(preview){ShowNotice("界面预览：此处不会连接真实 Codex。");return;}try{if(backend!=null&&!backend.HasExited){backend.StandardInput.WriteLine("{\"action\":\""+action+"\"}");backend.StandardInput.Flush();}}catch{ShowNotice("后台未连接，请重新打开 Prism。");}}
+        private void Send(string action){if(preview){ShowNotice("界面预览：此处不会连接真实 Codex。");return;}try{if(backend!=null&&!backend.HasExited)BackendInput.WriteLine(backend,"{\"action\":\""+action+"\"}");}catch{ShowNotice("后台未连接，请重新打开 Prism。");}}
         private void Exit(){if(closing)return;closing=true;Send("exit");noticeTimer.Stop();try{if(backend!=null&&!backend.HasExited&&!backend.WaitForExit(5000))backend.Kill();}catch{}tray.Visible=false;tray.Dispose();Application.Exit();}
         protected override void Dispose(bool disposing){if(disposing){noticeTimer.Dispose();tips.Dispose();tray.Dispose();}base.Dispose(disposing);}
 

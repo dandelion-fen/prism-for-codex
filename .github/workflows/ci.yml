@@ -14,6 +14,7 @@ jobs:
           node-version: '24.14.0'
           cache: npm
       - run: npm ci --include=dev --ignore-scripts
+      - run: node --test standalone/backend-input.test.js
       - run: npm run build:preview
       - run: npm run test:usage-history-cost
       - run: npm run build:standalone
@@ -21,7 +22,7 @@ jobs:
       - name: Validate native dashboard layouts and state handling
         shell: pwsh
         run: |
-          $dashboard = Join-Path $PWD 'dist\Prism-Standalone-0.9.0-alpha.16-win-x64\Prism.exe'
+          $dashboard = Join-Path $PWD 'dist\Prism-Standalone-0.9.0-alpha.17-win-x64\Prism.exe'
           $pictures = Join-Path $PWD 'tests\artifacts\dashboard'
           $check = Start-Process -FilePath $dashboard -ArgumentList @('--render-preview', ('"' + $pictures + '"')) -Wait -PassThru -WindowStyle Hidden
           if ($check.ExitCode -ne 0) { throw 'Native dashboard validation failed.' }

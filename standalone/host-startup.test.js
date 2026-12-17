@@ -31,10 +31,11 @@ test('real host receives saved profiles sent during startup before build metadat
           let value; try { value = JSON.parse(line); } catch { continue; }
           if (value.kind === 'starting' && !sent) {
             sent = true; child.stdin.write(JSON.stringify({ action: 'quota-config', config: { activeId: id,
-              profiles: [{ id, name: 'Startup fixture', baseUrl: 'http://127.0.0.1:1', key: 'synthetic-startup-key' }] } }) + '\n');
+              profiles: [{ id, name: '中文启动 · 测试 🌈', baseUrl: 'http://127.0.0.1:1', key: 'synthetic-startup-key' }] } }) + '\n');
           }
           if (value.kind === 'quotas' && value.snapshot?.accounts?.length) {
             clearTimeout(timer); assert.equal(value.snapshot.activeId, id); assert.equal(value.snapshot.accounts[0].active, true);
+            assert.equal(value.snapshot.accounts[0].name, '中文启动 · 测试 🌈');
             assert.doesNotMatch(JSON.stringify(value), /synthetic-startup-key/); resolve();
           }
         }

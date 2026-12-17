@@ -28,7 +28,7 @@ export function createApiQuotaPanel({ root, invoke, onSnapshot = () => {}, docum
     for (const row of accounts) {
       const card = node('article', 'pl-quota-card'); card.dataset.active = String(value?.activeId === row.id);
       const head = node('div', 'pl-quota-card-head');
-      const identity = node('div', 'pl-quota-identity'); identity.append(node('span', 'pl-quota-avatar', (row.name || 'A').slice(0, 1)), node('h3', '', row.name)); head.append(identity);
+      const identity = node('div', 'pl-quota-identity'); identity.append(node('span', 'pl-quota-avatar', Array.from(row.name || 'A')[0]), node('h3', '', row.name)); head.append(identity);
       const current = value?.activeId === row.id;
       const mark = button(switching === row.id ? '正在设为当前…' : current ? '✓ 当前使用中' : '▷ 设为当前', () => void select(row.id));
       mark.classList.add('pl-quota-select'); mark.dataset.current = String(current); mark.disabled = current || switching !== null;

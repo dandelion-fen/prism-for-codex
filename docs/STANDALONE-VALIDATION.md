@@ -1,6 +1,10 @@
-# Standalone 0.9.0-alpha.16 validation — 2026-12-17
+# Standalone 0.9.0-alpha.17 validation — 2026-12-17
 
-The current publication uses **0.9.0-alpha.16**, fixing saved profile delivery during startup and retaining the redesigned API cards and conditional remaining-quota toolbar ring. The earlier token-history ledger, official price sync, native-caption/toolbar changes, companions and updater remain available.
+The current publication uses **0.9.0-alpha.17**, correcting Unicode native/backend input and retaining saved-profile startup restoration, redesigned API cards and the conditional remaining-quota toolbar ring.
+
+## Alpha.17 Unicode transport regression
+
+**215 unit tests on Windows** (156 shared + 59 standalone). The real .NET Framework fixture starts Node with redirected input and verifies exact Chinese/multilingual names, a Chinese file path and supplementary characters. It reproduces failure with the system-code-page writer and passes with the shared explicit UTF-8 transport; no fixture/key values are logged. This Windows-only test also runs explicitly in Windows CI. Browser CDP checks exact Unicode card names, avatar initials, ring title and accessible label. Existing encrypted profiles do not need rewriting.
 
 ## Alpha.16 saved-profile startup regression
 

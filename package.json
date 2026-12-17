@@ -1,6 +1,6 @@
 {
   "name": "ct-prism-local",
-  "version": "0.9.0-alpha.16",
+  "version": "0.9.0-alpha.17",
   "private": true,
   "description": "Prism for Codex: standalone Windows companion with themes, pixel companions, wallpaper history, local Token statistics and multiple API quotas.",
   "type": "module",

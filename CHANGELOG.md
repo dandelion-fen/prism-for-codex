@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0-alpha.17 — Unicode backend input — 2026-12-17
+
+- Fix non-ASCII API names becoming replacement characters between the native window and Node backend. Send every native JSON command as explicit UTF-8 bytes without a BOM.
+- Preserve existing encrypted names, keys, selection and statistics; recover names on restart without rewriting profiles.
+- Add a real Windows C#-to-Node multilingual/name/path/emoji regression and browser title/avatar/tooltip checks. Preserve full Unicode avatar initials in native and renderer cards.
+
 ## 0.9.0-alpha.16 — Restore saved API profiles at startup — 2026-12-17
 
 - Fix input-handler initialization losing saved API configuration during asynchronous startup. Add a native/backend readiness handshake before sending profiles.

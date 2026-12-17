@@ -1,10 +1,10 @@
 # Usage Statistics and Official Reference Costs
 
-**Current version: 0.9.0-alpha.16 standalone. Reference costs are calculated locally.**
+**Current version: 0.9.0-alpha.17 standalone. Reference costs are calculated locally.**
 
 ## Open the correct version
 
-Open the chart icon **Prism 用量统计** or the homepage **打开详细用量统计** button. Confirm **0.9.0-alpha.16** in the dialog title area. If it shows an older version, exit old Prism and correct all shortcuts before reopening.
+Open the chart icon **Prism 用量统计** or the homepage **打开详细用量统计** button. Confirm **0.9.0-alpha.17** in the dialog title area. If it shows an older version, exit old Prism and correct all shortcuts before reopening.
 
 ## Choose a range and model
 

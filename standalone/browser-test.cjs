@@ -7,7 +7,7 @@ const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname,'..');
-const standaloneOut = process.env.PRISM_STANDALONE_OUT || path.join(root,'dist/Prism-Standalone-0.9.0-alpha.16-win-x64');
+const standaloneOut = process.env.PRISM_STANDALONE_OUT || path.join(root,'dist/Prism-Standalone-0.9.0-alpha.17-win-x64');
 const artifactDir = path.join(root,'tests/artifacts/standalone');
 async function listen(server) { await new Promise((resolve,reject)=>{ server.once('error',reject); server.listen(0,'127.0.0.1',resolve); }); return server.address().port; }
 async function main() {
@@ -55,9 +55,9 @@ async function main() {
       officialPricing:{verifiedAt:'2026-12-08'},
       days:[{date:new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date()),models:[{model:'fixture-model',inputTokens:100,cachedInputTokens:50,outputTokens:20,costUsd:2.05}]}]};
     const account1='00000000-0000-4000-8000-000000000001',account2='00000000-0000-4000-8000-000000000002';
-    let activeId='',manageCount=0,refreshCount=0,remaining=184.33,quotaStatus='ready';
+    let activeId='',manageCount=0,refreshCount=0,remaining=184.33,quotaStatus='ready',primaryName='Primary API · synthetic';
     const quotaSnapshot=()=>({version:1,activeId,accounts:[
-      {id:account1,name:'Primary API · synthetic',baseUrl:'https://example.com/v1/usage',active:activeId===account1,status:quotaStatus,message:'服务商返回的额度与用量',refreshedAt:now,
+      {id:account1,name:primaryName,baseUrl:'https://example.com/v1/usage',active:activeId===account1,status:quotaStatus,message:'服务商返回的额度与用量',refreshedAt:now,
         data:{unit:'USD',mode:'quota_limited',windows:[{label:'总额度',used:200-remaining,limit:200,remaining,unit:'USD',percent:(200-remaining)/2}],
           today:{requests:4,tokens:1200,cost:1.25},total:{requests:40,tokens:12000,cost:15.67}}},
       {id:account2,name:'Backup API · synthetic',baseUrl:'https://backup.example/v1/usage',active:activeId===account2,status:'error',message:'密钥被拒绝，请在 Prism 中检查或更新。',data:null,refreshedAt:null}
@@ -110,7 +110,15 @@ async function main() {
     quotaStatus='error';await session.notifyQuotas();await page.waitForFunction(()=>document.querySelector('.pl-quota-ring')?.dataset.stale==='true');
     assert.match(await page.locator('.pl-quota-ring').getAttribute('title'),/上次数据/);
     quotaStatus='ready';await session.notifyQuotas();await page.waitForFunction(()=>document.querySelector('.pl-quota-ring')?.dataset.stale==='false');
+    primaryName='中文中转 · 测试 🌈';await session.notifyQuotas();
+    await page.waitForFunction(()=>document.querySelector('.pl-quota-ring')?.title.includes('中文中转 · 测试 🌈'));
     await page.locator('.pl-quota-ring').click();await page.getByRole('dialog',{name:'Prism API 额度',exact:true}).waitFor();
+    assert.equal(await page.locator('.pl-quota-card h3').first().innerText(),primaryName);
+    assert.equal(await page.locator('.pl-quota-avatar').first().innerText(),'中');
+    primaryName='🌈 中文备用';await session.notifyQuotas();await page.waitForFunction(()=>document.querySelector('.pl-quota-avatar')?.textContent==='🌈');
+    assert.doesNotMatch(await page.locator('.pl-quota-panel').innerText(),/\uFFFD/);
+    assert.match(await page.locator('.pl-quota-ring').getAttribute('aria-label'),/🌈 中文备用/);
+    primaryName='Primary API · synthetic';await session.notifyQuotas();await page.waitForFunction(()=>document.querySelector('.pl-quota-card h3')?.textContent==='Primary API · synthetic');
     await page.keyboard.press('Escape');
     const toolbar=page.locator('.pl-dock');await toolbar.screenshot({path:path.join(artifactDir,'api-quota-toolbar-synthetic.png')});
     await page.evaluate(()=>document.querySelector('.sidebar-item[aria-current="page"]').setAttribute('data-sidebar-indicator','working'));
@@ -127,7 +135,7 @@ async function main() {
     await page.getByRole('button',{name:'Prism 用量统计',exact:true}).click();
     await page.waitForFunction(()=>document.querySelector('.pl-usage-message')?.textContent.includes('Prism 内置采集'));
     assert.ok(calls.length>=1);
-    assert.equal(await page.locator('.pl-usage-build').innerText(),'0.9.0-alpha.16');
+    assert.equal(await page.locator('.pl-usage-build').innerText(),'0.9.0-alpha.17');
     assert.match(await page.locator('.pl-usage-pricing').innerText(),/官方 Standard/);
     assert.equal(await page.locator('.pl-usage-metric-value').nth(2).innerText(),'$2.05');
     assert.equal(await page.locator('.pl-usage-daily tbody tr').count(),1);
