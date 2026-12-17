@@ -1,6 +1,12 @@
-# Standalone 0.9.0-alpha.13 validation — 2026-12-14
+# Standalone 0.9.0-alpha.14 validation — 2026-12-17
 
-The current publication uses **0.9.0-alpha.13**, adding GPT-6.3 Astra prices and automatic validated official-source synchronization while retaining the native-caption and toolbar changes. Companion stacking, seasonal decorations and confirmed updates remain available. Updater/process and companion acceptance use isolated fixtures; they are separate from the alpha.4 historical live-client reference below.
+The current publication uses **0.9.0-alpha.14**, adding independent multi-API sub2api quotas and manual current-use marking. The earlier token-history ledger, official price sync, native-caption/toolbar changes, companions and updater remain available.
+
+## Alpha.14 API quota checks — 2026-12-17
+
+**208 unit tests** (151 shared + 57 standalone) cover recognized quota/wallet/subscription/totals fields, unknown/zero distinctions, URL rules, bounded concurrency, independent errors, last-good values, configuration changes during fetch and secret-echo rejection. A real loopback HTTP fixture verifies the Authorization header and redirect refusal without real credentials. Browser CDP integration covers multiple cards, current-use marking, native management event, per-profile refresh, narrow layout, reload and cleanup without page errors. Native Windows tests verify DPAPI encrypted roundtrip/previous-file/corruption behavior, synthetic account cards/editor and 100/125/150/200% main-window layouts.
+
+Screenshots are synthetic. No real service key was entered or imported during development; provider balance accuracy remains to be verified by the user with a compatible endpoint. The active marker is manual, not automatic route detection. Only sub2api `/v1/usage` is supported by this adapter; other upstream Win-CodexBar providers are not bundled. Credential files are private and excluded from packaging.
 
 ## Alpha.13 retained-history checks — 2026-12-15
 

@@ -7,7 +7,7 @@ const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname,'..');
-const standaloneOut = process.env.PRISM_STANDALONE_OUT || path.join(root,'dist/Prism-Standalone-0.9.0-alpha.13-win-x64');
+const standaloneOut = process.env.PRISM_STANDALONE_OUT || path.join(root,'dist/Prism-Standalone-0.9.0-alpha.14-win-x64');
 const artifactDir = path.join(root,'tests/artifacts/standalone');
 async function listen(server) { await new Promise((resolve,reject)=>{ server.once('error',reject); server.listen(0,'127.0.0.1',resolve); }); return server.address().port; }
 async function main() {
@@ -54,9 +54,42 @@ async function main() {
     const mock={schemaVersion:1,status:'ready',source:'Prism native logs',collectedBy:'prism-native',timezone:'Asia/Shanghai',scannedAt:now,incomplete:false,
       officialPricing:{verifiedAt:'2026-12-08'},
       days:[{date:new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai'}).format(new Date()),models:[{model:'fixture-model',inputTokens:100,cachedInputTokens:50,outputTokens:20,costUsd:2.05}]}]};
-    session=await attachRenderer({target:targets.find(t=>t.url.startsWith(origin)),endpoint:'http://127.0.0.1:'+debugPort,javascript,css,testOrigin:origin,usage:{async loadSnapshot(){calls.push('snapshot');return mock;}}});
+    const account1='00000000-0000-4000-8000-000000000001',account2='00000000-0000-4000-8000-000000000002';
+    let activeId=account1,manageCount=0,refreshCount=0;
+    const quotaSnapshot=()=>({version:1,activeId,accounts:[
+      {id:account1,name:'Primary API · synthetic',baseUrl:'https://example.com/v1/usage',active:activeId===account1,status:'ready',message:'服务商返回的额度与用量',refreshedAt:now,
+        data:{unit:'USD',mode:'quota_limited',windows:[{label:'总额度',used:15.67,limit:200,remaining:184.33,unit:'USD',percent:7.835}],
+          today:{requests:4,tokens:1200,cost:1.25},total:{requests:40,tokens:12000,cost:15.67}}},
+      {id:account2,name:'Backup API · synthetic',baseUrl:'https://backup.example/v1/usage',active:activeId===account2,status:'error',message:'密钥被拒绝，请在 Prism 中检查或更新。',data:null,refreshedAt:null}
+    ]});
+    session=await attachRenderer({target:targets.find(t=>t.url.startsWith(origin)),endpoint:'http://127.0.0.1:'+debugPort,javascript,css,testOrigin:origin,
+      quotas:{snapshot:quotaSnapshot,async refresh({id}){refreshCount++;assert.equal(id,account1);return quotaSnapshot();}},
+      onManageQuotas:()=>{manageCount++;},onMarkQuota:id=>{activeId=id;void session.notifyQuotas();},
+      usage:{async loadSnapshot(){calls.push('snapshot');return mock;}}});
     await page.waitForSelector('[data-codex-tweaks-prism-root]',{state:'attached'});
     assert.equal(await session.isBusy(),false);
+    await page.getByRole('button',{name:'Prism API 额度',exact:true}).click();
+    await page.waitForSelector('.pl-quota-card');
+    assert.equal(await page.locator('.pl-quota-card').count(),2);
+    assert.match(await page.locator('.pl-quota-card').first().innerText(),/\$15\.67 \/ \$200\.00/);
+    assert.match(await page.locator('.pl-quota-card').first().innerText(),/1,200 Token/);
+    assert.match(await page.locator('.pl-quota-card').last().innerText(),/查询失败/);
+    assert.equal(await page.locator('.pl-quota-card[data-active="true"]').count(),1);
+    await page.getByRole('button',{name:'标记当前使用',exact:true}).click();
+    await page.waitForFunction(()=>document.querySelector('.pl-quota-card:last-child')?.dataset.active==='true');
+    await page.getByRole('button',{name:'管理 API',exact:true}).click();assert.equal(manageCount,1);
+    await page.getByRole('button',{name:'刷新此 API',exact:true}).first().click();assert.equal(refreshCount,1);
+    await page.screenshot({path:path.join(artifactDir,'api-quotas-synthetic.png')});
+    assert.doesNotMatch(await page.locator('.pl-quota-panel').innerText(),/synthetic-key|Bearer/);
+    await page.setViewportSize({width:420,height:900});
+    assert.ok(await page.locator('.pl-quota-panel').evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+    await page.screenshot({path:path.join(artifactDir,'api-quotas-narrow-synthetic.png')});
+    await page.evaluate(()=>{document.documentElement.style.setProperty('--pl-card','#ffffff');document.documentElement.style.setProperty('--pl-text','#0f172a');});
+    assert.equal(await page.locator('.pl-quota-panel').evaluate(n=>getComputedStyle(n).backgroundColor),'rgb(255, 255, 255)');
+    assert.equal(await page.locator('.pl-quota-panel').evaluate(n=>getComputedStyle(n).color),'rgb(15, 23, 42)');
+    await page.evaluate(()=>{document.documentElement.style.removeProperty('--pl-card');document.documentElement.style.removeProperty('--pl-text');});
+    await page.keyboard.press('Escape');assert.equal(await page.locator('.pl-quota-overlay').count(),0);
+    await page.setViewportSize({width:1440,height:1000});
     await page.evaluate(()=>document.querySelector('.sidebar-item[aria-current="page"]').setAttribute('data-sidebar-indicator','working'));
     assert.equal(await session.isBusy(),true);
     await page.evaluate(()=>document.querySelector('.sidebar-item[aria-current="page"]').removeAttribute('data-sidebar-indicator'));
@@ -71,7 +104,7 @@ async function main() {
     await page.getByRole('button',{name:'Prism 用量统计',exact:true}).click();
     await page.waitForFunction(()=>document.querySelector('.pl-usage-message')?.textContent.includes('Prism 内置采集'));
     assert.ok(calls.length>=1);
-    assert.equal(await page.locator('.pl-usage-build').innerText(),'0.9.0-alpha.13');
+    assert.equal(await page.locator('.pl-usage-build').innerText(),'0.9.0-alpha.14');
     assert.match(await page.locator('.pl-usage-pricing').innerText(),/官方 Standard/);
     assert.equal(await page.locator('.pl-usage-metric-value').nth(2).innerText(),'$2.05');
     assert.equal(await page.locator('.pl-usage-daily tbody tr').count(),1);
@@ -95,7 +128,7 @@ async function main() {
     assert.equal(await page.locator('#prism-standalone-style').count(),0);
     await page.reload();assert.equal(await page.locator('[data-codex-tweaks-prism-root]').count(),0);
     assert.deepEqual(errors,[]);
-    console.log('PASS independent CDP injection, update busy-state guard, bundled pixel companions/petting, native usage RPC, themes, homepage Today, reload reinjection and complete cleanup; no page errors.');
+    console.log('PASS independent CDP injection, quota cards/mark/manage/per-account refresh/narrow layout, update busy-state guard, companions, usage RPC, themes, homepage Today, reload and cleanup; no page errors.');
   } finally {
     if(session)await session.dispose().catch(()=>{});
     if(browser)await browser.close().catch(()=>{});

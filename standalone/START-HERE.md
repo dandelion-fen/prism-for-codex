@@ -1,12 +1,14 @@
 # Prism for Codex — Standalone Windows Preview
 
+**New in alpha.14:** **API 额度 → 添加 API** saves named sub2api endpoint/key profiles in Windows DPAPI-encrypted storage. Each API gets a separate quota/usage card. Inside Codex, **Prism API 额度** offers per-profile refresh and a persistent manual current-use marker; **管理 API** opens the native editor. This requires a compatible `/v1/usage` service and does not change Codex routing. See **source/docs/wiki/API-Quotas.md**.
+
 **New in alpha.12:** GPT-6.3 Astra reference prices ($8 input / $0.40 cached input / $40 output per million tokens) and automatic official-source discovery. Prism checks at startup and when due every 24 hours; **同步参考价** forces a check. Validated prices take effect without restarting Codex. The developer price page may reject automated access; explicit pricing in official RSS-discovered model announcements supplies a partial fallback. Connection/parsing failures preserve existing prices. See **source/docs/wiki/Price-Sync.md**.
 
 **New in alpha.11:** native Windows minimize/maximize/close symbols now follow explicit Prism dark/light themes on the verified Codex build. **外观 → 界面配色 → 窗口按钮随主题适配** enables this by default. It temporarily synchronizes Codex’s appearance setting across windows and restores the previous mode on pause, automatic theme, switch-off or normal disconnection. Unknown builds keep their original native behavior. See **source/docs/wiki/Toolbar.md** for recovery and compatibility.
 
 **Introduced in alpha.10:** drag the toolbar by its left handle, minimize it using the right minus button, and click the remaining Prism icon to expand it. The minimized entry is draggable too. Positions and minimized state save locally. Use **更多 → 快捷栏 → 恢复默认位置**, double-click the handle, or press Home on the handle/entry to reset. The old gray caption-backing rectangle was removed; Codex retains its native window controls. See **source/docs/wiki/Toolbar.md**.
 
-Version **0.9.0-alpha.13**, Windows x64. This local build adds verified official Standard reference prices without requiring an imported catalog. It retains the alpha.3 daily historical costs, redesigned alpha.2 window/icon and independent loader/collector from alpha.1.
+Version **0.9.0-alpha.14**, Windows x64. This local build adds verified official Standard reference prices without requiring an imported catalog. It retains the alpha.3 daily historical costs, redesigned alpha.2 window/icon and independent loader/collector from alpha.1.
 
 **Introduced in alpha.8:** **检查更新** appears in the native footer and tray. Startup checks public GitHub release metadata once. You explicitly confirm download, verification and restart of both Prism and Codex. Updates retain the current executable path and old-folder backup, with startup acknowledgement and attempted rollback. Save drafts and finish tasks first. See **source/docs/wiki/Updates.md**. Alpha.4–alpha.7 need this one-time manual installation before the new button exists.
 

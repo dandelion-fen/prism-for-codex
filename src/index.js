@@ -18,6 +18,7 @@ import { emptyUsageSnapshot } from "./usage-data.js";
 import { requestRandomWallpaper } from "./random-wallpaper-client.js";
 import { createDockControls } from "./dock.js";
 import { createMascots } from "./mascots.js";
+import { createApiQuotaPanel } from "./api-quotas.js";
 
 const KEY = "codex-tweaks:prism-local:v1";
 const RUNTIME = Symbol.for("codex-tweaks.prism-local.runtime");
@@ -89,6 +90,8 @@ export function activate({ api, onCleanup, node, usageSource, wallpaperSource, n
   const dockToggle = iconButton(Minus, "最小化 Prism 快捷栏", () => {}, "pl-dock-toggle");
   const openButton = iconButton(Palette, "Prism Local 外观", openDialog, "pl-open");
   const usageButton = iconButton(BarChart3, "Prism 用量统计", openUsage, "pl-usage-open");
+  const quotaPanel = createApiQuotaPanel({ root, invoke: (method, params) => node?.invoke ? node.invoke(method, params) : Promise.reject(Error('unavailable')) });
+  const quotaButton = iconButton(BarChart3, "Prism API 额度", () => { closeDialog(); usageDashboard.close(); quotaPanel.open(); }, "pl-quota-open");
   const pauseButton = iconButton(Pause, "暂停视觉效果", () => update({paused: !state.paused}));
   const randomButton = iconButton(Shuffle, "随机换一张背景", () => void loadRandomWallpaper(), "pl-random-open");
   const randomTools = element("div", "pl-random-tools");
@@ -99,7 +102,7 @@ export function activate({ api, onCleanup, node, usageSource, wallpaperSource, n
   cancelRandomButton.dataset.randomCancel = ""; cancelRandomButton.hidden = true;
   const dockNotice = element("div", "pl-dock-notice");
   dockNotice.setAttribute("role", "status"); dockNotice.hidden = true;
-  dock.append(dockHandle, openButton, usageButton, randomTools, cancelRandomButton, pauseButton, dockToggle, dockNotice);
+  dock.append(dockHandle, openButton, usageButton, ...(node?.invoke ? [quotaButton] : []), randomTools, cancelRandomButton, pauseButton, dockToggle, dockNotice);
   root.append(dock);
   const wallpaperHistory = createWallpaperHistory({root, anchor: randomTools, trigger: randomButton, toggle: historyToggle,
     load: () => readRandomHistory({signal: imageOperations.signal}), apply: restoreHistoryWallpaper,
@@ -546,7 +549,7 @@ export function activate({ api, onCleanup, node, usageSource, wallpaperSource, n
       reset.append(element("span", "", "恢复默认外观"));
       config.append(row, reset);
       const pause = section("运行状态"); pause.append(toggle("paused", "暂停全部视觉效果"));
-      const about = section("Prism for Codex 0.9.0-alpha.13");
+      const about = section("Prism for Codex 0.9.0-alpha.14");
       about.append(element("p", "pl-about", "Unofficial Codex port · GPL-3.0-only"));
       const credit = element("a", "pl-credit", "Obsidian Prism · RMvdesi");
       credit.href = "https://github.com/RMvdesi/obsidian-prism";
@@ -567,11 +570,13 @@ export function activate({ api, onCleanup, node, usageSource, wallpaperSource, n
   }
   function openUsage() {
     if (disposed) return;
+    quotaPanel.close();
     closeDialog();
     usageDashboard.open();
   }
   function openDialog() {
     wallpaperHistory.close();
+    quotaPanel.close();
     if (dialog || disposed) return;
     dockNotice.hidden = true;
     usageDashboard.close();
@@ -679,7 +684,7 @@ export function activate({ api, onCleanup, node, usageSource, wallpaperSource, n
     randomRequest?.abort();
     wallpaperHistory.dispose();
     observer.disconnect(); motionPreference.removeEventListener("change", scheduleSync); if (frame) cancelAnimationFrame(frame);
-    closeDialog(); homeUsage.dispose(); dockControls.dispose(); usageDashboard.dispose(); conversationTools.dispose(); mascots.dispose(); surfaceEffects.dispose(); optics.dispose(); root.remove(); layer.remove();
+    closeDialog(); quotaPanel.dispose(); homeUsage.dispose(); dockControls.dispose(); usageDashboard.dispose(); conversationTools.dispose(); mascots.dispose(); surfaceEffects.dispose(); optics.dispose(); root.remove(); layer.remove();
     if (objectURL) URL.revokeObjectURL(objectURL);
     for (const [key, value] of attrs) { if (value === null) html.removeAttribute(key); else html.setAttribute(key, value); }
     for (const [key, [value, priority]] of variables) {

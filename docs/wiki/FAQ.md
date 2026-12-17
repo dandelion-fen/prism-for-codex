@@ -14,7 +14,7 @@ Open **Prism.exe**, or a shortcut to its current location. Prism attempts to lau
 
 ## Why did I keep opening an old version?
 
-A new ZIP does not replace a running instance or every shortcut. Click **退出 Prism**, update desktop/Start-menu/pinned links to the new EXE, and check **0.9.0-alpha.13** in the control window and statistics dialog. X only hides Prism in the tray.
+A new ZIP does not replace a running instance or every shortcut. Click **退出 Prism**, update desktop/Start-menu/pinned links to the new EXE, and check **0.9.0-alpha.14** in the control window and statistics dialog. X only hides Prism in the tray.
 
 ## Why is a historical reference cost partial?
 

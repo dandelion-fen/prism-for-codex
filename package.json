@@ -1,8 +1,8 @@
 {
   "name": "ct-prism-local",
-  "version": "0.9.0-alpha.13",
+  "version": "0.9.0-alpha.14",
   "private": true,
-  "description": "Prism for Codex: standalone Windows dashboard, pixel cat and Clawd, themes, Alcy wallpaper history, local token collection and reference costs.",
+  "description": "Prism for Codex: standalone Windows companion with themes, pixel companions, wallpaper history, local Token statistics and multiple API quotas.",
   "type": "module",
   "license": "GPL-3.0-only",
   "keywords": [

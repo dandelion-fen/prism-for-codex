@@ -12,7 +12,7 @@ export function allowedTarget(target, testOrigin = '') {
   } catch { return false; }
 }
 
-export async function attachRenderer({ target, endpoint, javascript, css, usage, testOrigin = '', onClosed = () => {} }) {
+export async function attachRenderer({ target, endpoint, javascript, css, usage, quotas, onManageQuotas = () => {}, onMarkQuota = () => {}, testOrigin = '', onClosed = () => {} }) {
   if (!allowedTarget(target, testOrigin)) throw new Error('Unsupported Codex page.');
   const socketUrl = new URL(target.webSocketDebuggerUrl);
   if (socketUrl.port !== new URL(endpoint).port) throw new Error('Unexpected DevTools port.');
@@ -39,6 +39,18 @@ export async function attachRenderer({ target, endpoint, javascript, css, usage,
     const response = { id: request.id };
     try {
       if (request.method === 'usage.snapshot') response.result = await usage.loadSnapshot();
+      else if (request.method === 'quota.snapshot') response.result = quotas?.snapshot() || { version: 1, accounts: [], activeId: '' };
+      else if (request.method === 'quota.refresh') {
+        // Large account lists report progress without exceeding the renderer RPC deadline.
+        void quotas?.refresh({ force: true, id: request.params?.id }).catch(() => {});
+        response.result = { requested: true };
+      }
+      else if (request.method === 'quota.manage') { onManageQuotas(); response.result = { opened: true }; }
+      else if (request.method === 'quota.mark') {
+        const id = request.params?.id;
+        if (typeof id !== 'string' || (id && !quotas?.snapshot().accounts.some(row => row.id === id))) throw Error('account');
+        onMarkQuota(id); response.result = { requested: true };
+      }
       else if (request.method === 'wallpaper.random') {
         const { category, requestId } = request.params || {};
         if (!/^[a-f0-9-]{36}$/.test(requestId || '') || downloads.has(requestId) || downloads.size >= 2) throw new Error('Invalid request.');
@@ -74,6 +86,7 @@ export async function attachRenderer({ target, endpoint, javascript, css, usage,
         return response.result.value;
       },
       async notifyUsage() { if (!closed) await cdp.send('Runtime.evaluate', { expression: "document.dispatchEvent(new Event('prism:usage-updated'))" }); },
+      async notifyQuotas() { if (!closed) await cdp.send('Runtime.evaluate', { expression: "document.dispatchEvent(new Event('prism:quotas-updated'))" }); },
       async dispose() {
         if (closed) return;
         for (const controller of downloads.values()) controller.abort();

@@ -4,13 +4,19 @@
 
 Prism.exe and its bundled Node runtime execute as your Windows user. The connector checks the installed Codex executable and the owning process of the local debugging listener. It accepts a verified loopback connection and does not patch Codex application files or change normal account/API settings.
 
-The loopback DevTools connection can control the local Codex page. Use a trusted build. Prism's renderer bridge exposes numeric usage and fixed wallpaper operations rather than arbitrary caller-selected files or shell commands.
+The loopback DevTools connection can control the local Codex page. Use a trusted build. Prism's renderer bridge exposes numeric usage, sanitized API quota snapshots/actions and fixed wallpaper operations rather than arbitrary caller-selected files or shell commands.
 
 ## Local token collection
 
 Prism reads raw local log bytes under **CODEX_HOME/sessions** and **archived_sessions**, defaulting to **~/.codex**, to extract timestamp/model/token metadata. Message text, instructions, tool arguments, keys and raw paths are not retained in the private index or sent to the statistics UI.
 
 The index **%LOCALAPPDATA%/Prism for Codex/Standalone/usage-v2.json** stores numeric counters, event timestamps, model names, offsets and hashed identifiers. Only day/model aggregates reach the renderer. Scans run at startup, refresh and every 30 seconds. Confirmed events survive source-log deletion or rewriting. Automatic local backups and recovery checkpoints are stored in usage-backups; the original v1 file is preserved. [Retention and recovery](Usage-History.md).
+
+## Optional API quota monitoring
+
+Alpha.14 lets you enter named sub2api endpoint/key profiles in Prism's native window. **api-accounts-v1.dpapi** and its `.previous` backup use Windows DPAPI CurrentUser encryption. Keys are decrypted locally and passed to the bundled backend through its private standard-input pipe; no credentials reach the Codex renderer, command lines, activity logs or repository. DPAPI protects saved data, not a compromised Windows account. Prism does not read or change your existing Codex key or API route.
+
+Each configured service receives that profile's key in its Authorization header and ordinary quota requests/IP address. Only HTTPS (or loopback HTTP) is allowed, redirects are refused, and response size/time/concurrency are bounded. The page sees sanitized account labels/addresses and numeric quota data. Provider values stay independent of local Token estimates. The current-use marker is manual. [Supported protocol and credential recovery](API-Quotas.md).
 
 ## Update checks and confirmed installation
 

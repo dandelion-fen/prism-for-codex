@@ -1,5 +1,9 @@
 # Third-Party Notices
 
+## Win-CodexBar sub2api reference (2026-12-17)
+
+The endpoint construction and recognized response fields in **standalone/api-quota.js** are adapted to JavaScript from **nesszer/Win-CodexBar**, `rust/src/providers/sub2api/mod.rs` and tests, commit **76812ee1848f3e2c101b1389733bceaa0a154d47**. Source: https://github.com/nesszer/Win-CodexBar/tree/76812ee1848f3e2c101b1389733bceaa0a154d47/rust/src/providers/sub2api . Copyright (c) 2025 Peter Steinberger; MIT License, preserved in **LICENSE-WIN-CODEXBAR**. Thanks to nesszer and upstream contributors. The native DPAPI vault/editor, multi-profile scheduling, current-use marker and Codex panel are Prism additions under GPL-3.0-only. The upstream executable, telemetry and other provider implementations are not bundled.
+
 ## Confirmed Prism update workflow (2026-12-10)
 
 The native update controls, GitHub release/download verification in **standalone/updates.js**, and Windows staging/restart/rollback worker in **standalone/update-windows.ps1** are original additions under the combined project's GPL-3.0-only terms. They add no runtime dependency or bundled third-party executable beyond the existing runtime. The public GitHub Releases API and installed Windows facilities are used; no account or API relay settings are imported into update requests.

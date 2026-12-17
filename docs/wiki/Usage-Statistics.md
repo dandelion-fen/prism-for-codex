@@ -1,10 +1,10 @@
 # Usage Statistics and Official Reference Costs
 
-**Current version: 0.9.0-alpha.13 standalone. Reference costs are calculated locally.**
+**Current version: 0.9.0-alpha.14 standalone. Reference costs are calculated locally.**
 
 ## Open the correct version
 
-Open the chart icon **Prism 用量统计** or the homepage **打开详细用量统计** button. Confirm **0.9.0-alpha.13** in the dialog title area. If it shows an older version, exit old Prism and correct all shortcuts before reopening.
+Open the chart icon **Prism 用量统计** or the homepage **打开详细用量统计** button. Confirm **0.9.0-alpha.14** in the dialog title area. If it shows an older version, exit old Prism and correct all shortcuts before reopening.
 
 ## Choose a range and model
 
@@ -73,3 +73,5 @@ Alpha.13 keeps confirmed events even when source logs are deleted or rewritten. 
 The index **%LOCALAPPDATA%/Prism for Codex/Standalone/usage-v2.json** retains numeric counters, event timestamps, model names, offsets and hashed identifiers. Raw log bytes are read locally for relevant metadata; chat text, prompts, tool arguments, API keys and raw paths are not retained or sent to statistics. Confirmed history survives source-log deletion or rewriting; source availability is disclosed. See [history retention and recovery](Usage-History.md). Do not upload private indexes or raw logs.
 
 Request counts, TTFT, output speed and account quota remain **--** because the collector does not provide those metrics. [Standalone](Standalone.md), [privacy](Privacy-and-Permissions.md) and [validation](https://github.com/dandelion-fen/prism-for-codex/blob/main/docs/STANDALONE-VALIDATION.md) explain the scope.
+
+Alpha.14 adds a separate **Prism API 额度** panel for provider-reported sub2api quotas, requests, tokens and actual costs. Add keys through Prism's native window. These values are not merged into the local collector or reference estimates. [API quota tutorial](API-Quotas.md).

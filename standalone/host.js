@@ -8,6 +8,7 @@ import { importExistingPrices } from './pricing.js';
 import { OFFICIAL_PRICE_DATE } from './official-prices.js';
 import { createOfficialPriceSync } from './price-sync.js';
 import { createUpdater, acknowledgeUpdate } from './updates.js';
+import { createApiQuotas } from './api-quota.js';
 
 const root = path.dirname(process.argv[1]);
 const sessions = new Map();
@@ -16,6 +17,10 @@ const lifecycle = new AbortController();
 const priceSync = createOfficialPriceSync({ dataDir: defaultDataDir(), signal: lifecycle.signal });
 const usage = createNativeUsage({ priceSync });
 const status = (kind, message, details = {}) => console.log(JSON.stringify({ kind, message, ...details }));
+const quotas = createApiQuotas({ signal: lifecycle.signal, onChange: value => {
+  status('quotas', 'API 额度状态已更新。', { snapshot: value });
+  for (const session of sessions.values()) void session.notifyQuotas().catch(() => {});
+} });
 const option = name => { const index = process.argv.indexOf(name); return index >= 0 ? process.argv[index + 1] : ''; };
 let updater, updating = false;
 
@@ -81,7 +86,9 @@ async function poll() {
     for (const [id, session] of sessions) if (!ids.has(id)) { sessions.delete(id); await session.dispose().catch(() => {}); }
     for (const target of targets) {
       if (!allowedTarget(target) || sessions.has(target.id)) continue;
-      const session = await attachRenderer({ target, endpoint, ...assets, usage, onClosed: () => {
+      const session = await attachRenderer({ target, endpoint, ...assets, usage, quotas,
+        onManageQuotas: () => status('quota-manage', '请在 Prism 原生窗口管理 API。'),
+        onMarkQuota: id => status('quota-mark', '当前 API 标记待保存。', { activeId: id }), onClosed: () => {
         sessions.delete(target.id);
         if (!sessions.size && enabled && !exiting) status('waiting', 'Codex 连接已断开，正在等待重新连接。');
       } });
@@ -128,16 +135,22 @@ async function main() {
   const pollTimer = setInterval(() => void poll(), 2500);
   const scanTimer = setInterval(() => void scan(), 30000);
   const priceTimer = setInterval(() => void syncPrices(), 60 * 60 * 1000);
+  const quotaTimer = setInterval(() => void quotas.refresh(), 60 * 1000);
   const input = createInterface({ input: process.stdin });
   const build = JSON.parse(await readFile(path.join(path.dirname(root), 'BUILD-INFO.json'), 'utf8'));
   updater = createUpdater({ root: path.dirname(root), dataDir: defaultDataDir(), version: build.version,
     uiPid: Number(option('--ui-pid')), status, signal: lifecycle.signal });
   let updateTimer;
   input.on('line', async line => {
-    if (line.length > 8192) return;
+    if (line.length > 384 * 1024) return;
     let value; try { value = JSON.parse(line); } catch { return; }
     if (updating && value.action !== 'exit') return;
-    if (value.action === 'check-update') await updater.check();
+    if (value.action === 'quota-config') {
+      try { quotas.configure(value.config); await quotas.refresh({ force: true }); }
+      catch { status('quota-warning', 'API 配置未加载，请检查本机额度配置；原密钥文件已保留。'); }
+    }
+    else if (value.action === 'quota-refresh') await quotas.refresh({ force: true, id: value.id });
+    else if (value.action === 'check-update') await updater.check();
     else if (value.action === 'install-update') {
       updating = true;
       try {
@@ -174,7 +187,7 @@ async function main() {
   });
   async function quit() {
     if (exiting) return;
-    exiting = true; lifecycle.abort(); clearInterval(pollTimer); clearInterval(scanTimer); clearInterval(priceTimer); clearTimeout(updateTimer); clearTimeout(priceStartTimer); input.close(); await disconnect(); process.exit(0);
+    exiting = true; lifecycle.abort(); clearInterval(pollTimer); clearInterval(scanTimer); clearInterval(priceTimer); clearInterval(quotaTimer); clearTimeout(updateTimer); clearTimeout(priceStartTimer); input.close(); await disconnect(); process.exit(0);
   }
   input.on('close', () => void quit());
   process.on('SIGINT', () => void quit()); process.on('SIGTERM', () => void quit());

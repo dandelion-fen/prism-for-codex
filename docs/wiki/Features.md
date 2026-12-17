@@ -21,13 +21,14 @@
 | Random history | Hover/arrow expansion, persistent thumbnails, click to restore offline | Recent 30 distinct pictures / 64 MiB; oldest evicted, original local image backed up separately |
 | Inline usage | New-chat overview, six metrics, Today/model/date filters, 364-day heatmap | Prism collects recorded local events; yearly heatmap stays historical when Today is selected |
 | Detailed usage | Today/date/model filters, daily token/cost table with pagination, trends, heatmap, model table and cache ratio | No request timing, account quota, or provider-bill data; no zero is invented for a missing Today record |
+| [API quotas](API-Quotas.md) | Multiple named sub2api keys; independent quota/usage cards, encrypted local credentials, manual current-use marker and per-profile refresh | Requires the service's `/v1/usage`; no automatic Codex route switching or universal relay support |
 | Automatic official prices | Startup/daily discovery, manual sync, exact-ID validation and cached fallback | Official access/layout restrictions can leave partial or offline status; no guessed prices |
 | Message tools | Literal search, jump, Markdown export | Currently loaded visible user/assistant messages only |
 | Configuration | Local persistence, import/export, defaults, pause | Configuration export does not include wallpaper pixels |
 
 ## Deliberately absent capabilities
 
-This release does not add account switching, quota automation, proxy/SSH/WSL management, a context-capacity bottle, model period tables, thought translation, video/GIF wallpapers, remote fonts/scripts, or Antigravity file/browser commands.
+Account switching, proxy/SSH/WSL management, a context-capacity bottle, model period tables, thought translation, video/GIF wallpapers, remote fonts/scripts and Antigravity file/browser commands remain outside this release. API quota checks support only the documented sub2api protocol.
 
 It does not replace Codex's send, attachment, permission, branch, or model-selection workflows. It does not provide hidden request-level data or fabricate missing session/message/request counts.
 
@@ -61,5 +62,5 @@ For source-by-source attribution and earlier validation notes, see `PORTING.md`,
 
 - **0.9.0-alpha.11:** native Windows caption theme synchronization for the verified host, optional control, prior-setting restoration, reload recovery and same-origin multi-window coordination.
 
-- **0.9.0-alpha.13:** retained token history, automatic rolling/daily backups, startup recovery and explicit validated numeric-cache import. [Tutorial](Usage-History.md).
+- **0.9.0-alpha.14:** retained token history, automatic rolling/daily backups, startup recovery and explicit validated numeric-cache import. [Tutorial](Usage-History.md).
 - **0.9.0-alpha.12:** GPT-6.3 Astra reference prices and validated startup/daily official-source discovery with manual sync, last-valid cache and historical repricing.

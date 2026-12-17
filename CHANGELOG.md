@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0-alpha.14 — Multiple API quotas — 2026-12-17
+
+- Add up to 50 named sub2api API profiles with separate quota/remaining/wallet/subscription/today/total cards, bounded concurrent querying and last-success data on error.
+- Add a native masked credential editor, DPAPI CurrentUser encrypted storage and encrypted previous-file backup; block editing on decryption failure instead of overwriting evidence.
+- Add Codex API quota toolbar entry, per-profile/all-profile refresh, native management shortcut and persistent manual current-use marking without modifying Codex routing.
+- Keep provider metrics separate from local Token history/reference estimates. Preserve existing settings and usage files; document protocol limits and source/license credits.
+- Add adapter/privacy/concurrency/browser/Windows credential-store checks and synthetic screenshots/tutorial.
+
 ## 0.9.0-alpha.13 — 2026-12-15
 
 - Retain confirmed numeric token history after source-log deletion, moves, truncation or rewriting; disclose source availability and conflicting rewritten counts.

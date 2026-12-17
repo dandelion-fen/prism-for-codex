@@ -5,7 +5,7 @@ const { build } = require('esbuild');
 const { createHash } = require('node:crypto');
 const root = path.resolve(__dirname, '..');
 const out = process.env.PRISM_STANDALONE_OUT ? path.resolve(process.env.PRISM_STANDALONE_OUT)
-  : path.join(root, 'dist', 'Prism-Standalone-0.9.0-alpha.13-win-x64');
+  : path.join(root, 'dist', 'Prism-Standalone-0.9.0-alpha.14-win-x64');
 async function main() {
   if (process.platform !== 'win32' || process.arch !== 'x64') throw new Error('This portable target requires Windows x64.');
   const app = path.join(out, 'app'); fs.mkdirSync(app, { recursive:true });
@@ -30,7 +30,7 @@ async function main() {
   const iconRun=spawnSync(iconGenerator,[path.join(root,'standalone/assets')],{encoding:'utf8',windowsHide:true});
   if(iconRun.status!==0)throw new Error(iconRun.stdout+iconRun.stderr);
   fs.unlinkSync(iconGenerator);
-  const compiled = spawnSync(compiler,['/nologo','/target:winexe','/platform:x64','/codepage:65001','/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:System.Web.Extensions.dll','/win32icon:'+path.join(root,'standalone/assets/prism.ico'),'/win32manifest:'+path.join(root,'standalone/prism.manifest'),'/out:'+path.join(out,'Prism.exe'),path.join(root,'standalone/Brand.cs'),path.join(root,'standalone/Prism.cs')],{encoding:'utf8',windowsHide:true});
+  const compiled = spawnSync(compiler,['/nologo','/target:winexe','/platform:x64','/codepage:65001','/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/r:System.Web.Extensions.dll','/r:System.Security.dll','/win32icon:'+path.join(root,'standalone/assets/prism.ico'),'/win32manifest:'+path.join(root,'standalone/prism.manifest'),'/out:'+path.join(out,'Prism.exe'),path.join(root,'standalone/Brand.cs'),path.join(root,'standalone/Prism.cs'),path.join(root,'standalone/QuotaAccounts.cs')],{encoding:'utf8',windowsHide:true});
   if(compiled.status!==0) throw new Error(compiled.stdout+compiled.stderr);
   fs.copyFileSync(path.join(root,'standalone/Prism.exe.config'),path.join(out,'Prism.exe.config'));
   fs.copyFileSync(path.join(root,'standalone/assets/prism.ico'),path.join(out,'Prism.ico'));
@@ -46,14 +46,14 @@ async function main() {
     }
   }
   for (const dir of ['src','standalone','scripts','tests','preview','docs']) copySources(path.join(root,dir),path.join(source,dir));
-  for(const name of ['package.json','package-lock.json','.gitattributes','.npmrc','README.md','CHANGELOG.md','LICENSE','LICENSE-AGY','LICENSE-MIT-0.1','NOTICE','PORTING.md','THIRD_PARTY_NOTICES.md','LOCAL_NOTICES.md']) {
+  for(const name of ['package.json','package-lock.json','.gitattributes','.npmrc','README.md','CHANGELOG.md','LICENSE','LICENSE-AGY','LICENSE-MIT-0.1','LICENSE-WIN-CODEXBAR','NOTICE','PORTING.md','THIRD_PARTY_NOTICES.md','LOCAL_NOTICES.md']) {
     fs.copyFileSync(path.join(root,name),path.join(source,name));
     if(/^(LICENSE|NOTICE|.*NOTICES)/.test(name)) fs.copyFileSync(path.join(root,name),path.join(out,name));
   }
   fs.copyFileSync(path.join(root,'standalone/START-HERE.md'),path.join(out,'START-HERE.md'));
   fs.copyFileSync(path.join(root,'standalone/快速开始.md'),path.join(out,'快速开始.md'));
   fs.copyFileSync(path.join(root,'standalone/Import-Existing-Prices.ps1'),path.join(out,'Import-Existing-Prices.ps1'));
-  fs.writeFileSync(path.join(out,'BUILD-INFO.json'),JSON.stringify({version:'0.9.0-alpha.13',nodeVersion:process.version,nodeSha256:checksum,dependenciesAtRuntime:['Windows .NET Framework','bundled Node runtime'],externalAppsRequired:['Codex desktop'],sourceDirectory:'source'},null,2));
+  fs.writeFileSync(path.join(out,'BUILD-INFO.json'),JSON.stringify({version:'0.9.0-alpha.14',nodeVersion:process.version,nodeSha256:checksum,dependenciesAtRuntime:['Windows .NET Framework','bundled Node runtime'],externalAppsRequired:['Codex desktop'],sourceDirectory:'source'},null,2));
   console.log(out);
 }
 main().catch(error=>{console.error(error.message);process.exit(1);});

@@ -5,7 +5,7 @@ const { crc32 } = require('node:zlib');
 const root = path.resolve(__dirname, '..');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 const files = [];
-const legal = ['LICENSE', 'LICENSE-AGY', 'LICENSE-MIT-0.1', 'NOTICE', 'THIRD_PARTY_NOTICES.md', 'LOCAL_NOTICES.md'];
+const legal = ['LICENSE', 'LICENSE-AGY', 'LICENSE-MIT-0.1', 'LICENSE-WIN-CODEXBAR', 'NOTICE', 'THIRD_PARTY_NOTICES.md', 'LOCAL_NOTICES.md'];
 for (const file of ['package.json', 'package-lock.json', 'README.md', 'CHANGELOG.md', 'PORTING.md', 'FEATURE-AUDIT.md', '.npmrc', '.gitignore', '.gitattributes', ...legal]) files.push(file);
 for (const folder of ['src', 'standalone', 'scripts', 'preview', 'tests', 'docs', '.github']) {
   const walk = relative => {
