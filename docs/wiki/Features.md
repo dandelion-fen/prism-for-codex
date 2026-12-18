@@ -5,6 +5,8 @@
 | Standalone loader | Prism.exe, tray controls, bundled runtime and own local Codex bridge | Windows x64 alpha; validate each Codex build |
 | Toolbar | Dedicated drag handle, minimized entry, saved position/state, keyboard movement and reset | Auto narrow-home flow before manual placement; native titlebar area excluded |
 | Native dashboard | Dark card layout, custom title bar, activity toggle, version label and original Prism icon | X hides to tray; exit fully before upgrading |
+| [Performance presets](Performance.md) | Light/Balanced/Full and restore-original visual parameters | Upgrade keeps existing settings; no fixed resource guarantee |
+| [Maintenance Center](Maintenance.md) | Aggregate health, manual 30-second sample/export, backup list and preview/confirmed merge | Sample excludes Codex rendering/GPU; restore only accepted numeric evidence, never chat/key/image backups |
 | In-app updates | Startup/manual check, explicit download/restart confirmation, verified portable swap and rollback | Windows x64; public alpha releases included; save work before confirming Codex restart |
 | Reference costs | Seven bundled official Standard entries plus validated synchronized prices, partial known subtotals and daily cost history | Current-price reference estimate; unsupported IDs remain unpriced |
 | Native collection | Incremental local token events, 30-second/start/manual scans and fork deduplication | Standalone only; missing historic baselines remain partial; no account or billing API |
@@ -69,4 +71,5 @@ For source-by-source attribution and earlier validation notes, see `PORTING.md`,
 - **0.9.0-alpha.15:** redesigned API cards, saved current selection and a conditional remaining-quota toolbar ring. [Tutorial](API-Quotas.md).
 - **0.9.0-alpha.16:** reliable native/backend startup handshake restores saved API profiles and selection after restart.
 - **0.9.0-alpha.17:** explicit UTF-8 native/backend input preserves Chinese/multilingual API names and local paths.
+- **0.9.0-alpha.18:** visual presets/restoration, bounded manual diagnostics/export and usage backup preview/merge.
 - **0.9.0-alpha.12:** GPT-6.3 Astra reference prices and validated startup/daily official-source discovery with manual sync, last-valid cache and historical repricing.

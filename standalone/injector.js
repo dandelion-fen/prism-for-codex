@@ -78,6 +78,10 @@ export async function attachRenderer({ target, endpoint, javascript, css, usage,
     if (!check.result?.value) throw new Error('Prism is already active in another host, or the page is still loading.');
     return {
       cdp,
+      async diagnostics(){
+        const result=await cdp.send('Runtime.evaluate',{returnByValue:true,expression:`(()=>{let s={};try{s=JSON.parse(localStorage.getItem('codex-tweaks:prism-local:v1')||'{}')}catch{};return {version:globalThis.__prismStandalone?.version||null,roots:document.querySelectorAll('[data-codex-tweaks-prism-root]').length,styles:document.querySelectorAll('#prism-standalone-style').length,visibility:document.visibilityState,bootErrorPresent:!!globalThis.__prismStandaloneBootError,settings:Object.fromEntries(['paused','motion','motionLevel','optics','continuousAmbient','glassBlur','blur','mascots','composerBeam','sidebarBeam'].filter(k=>['boolean','number'].includes(typeof s[k])||(k==='motionLevel'&&['subtle','standard','ultra'].includes(s[k]))).map(k=>[k,s[k]]))}})()`});
+        if(result.exceptionDetails)throw Error('diagnostics');return result.result?.value;
+      },
       async isBusy() {
         if (closed) throw new Error('Codex 连接已断开，请重新连接后更新。');
         const response = await cdp.send('Runtime.evaluate', { returnByValue: true, expression:

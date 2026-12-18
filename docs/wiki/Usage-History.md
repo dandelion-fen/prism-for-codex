@@ -18,6 +18,8 @@ Both homepage and detailed usage show **历史用量已持久保留**. When appl
 
 ## Recover old numeric details
 
+For Prism's own rolling/daily/recovery checkpoints, use **维护中心 → 刷新备份列表 → 预览所选备份 → 确认合并恢复** from alpha.18. This merges accepted missing events while preserving newer records, with a pre-write checkpoint and changed/expired-preview rejection. It does not overwrite the current ledger with an old file. [Full maintenance tutorial](Maintenance.md). The legacy-cache import below is a separate workflow.
+
 1. Keep the original cache and all backup copies. Start alpha.13 and let **刷新用量** finish its initial scan.
 2. Right-click the Prism system-tray icon and choose **恢复历史用量…**.
 3. Select a local **schema-v6 numeric usage cache JSON** containing both per-source day/model aggregates and timestamped numeric source rows. An exported picture or a headline total is insufficient.

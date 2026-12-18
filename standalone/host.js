@@ -9,6 +9,7 @@ import { OFFICIAL_PRICE_DATE } from './official-prices.js';
 import { createOfficialPriceSync } from './price-sync.js';
 import { createUpdater, acknowledgeUpdate } from './updates.js';
 import { createApiQuotas } from './api-quota.js';
+import { diagnosticStatus } from './diagnostics.js';
 
 const root = path.dirname(process.argv[1]);
 const sessions = new Map();
@@ -23,6 +24,7 @@ const quotas = createApiQuotas({ signal: lifecycle.signal, onChange: value => {
 } });
 const option = name => { const index = process.argv.indexOf(name); return index >= 0 ? process.argv[index + 1] : ''; };
 let updater, updating = false;
+let buildVersion='',lastScan={lastDurationMs:null,lastFinishedAt:null,failed:false};
 
 async function syncPrices(force = false) {
   try {
@@ -38,8 +40,10 @@ async function syncPrices(force = false) {
 async function scan() {
   if (scanning) return;
   scanning = true;
+  const started=performance.now();
   try {
     const value = await usage.loadSnapshot();
+    lastScan={lastDurationMs:Math.round(performance.now()-started),lastFinishedAt:new Date().toISOString(),failed:false};
     const today = new Intl.DateTimeFormat('sv-SE', { timeZone: value.timezone }).format(new Date());
     const models = value.days.find(day => day.date === today)?.models || [];
     const total = models.reduce((sum, row) => sum + row.totalTokens, 0);
@@ -50,7 +54,7 @@ async function scan() {
     });
     for (const session of sessions.values()) await session.notifyUsage().catch(() => {});
     return value;
-  } catch { status('usage-warning', '本机用量扫描或历史备份未完成，原账本已保留；请检查数据目录、备份及权限后重试。'); }
+  } catch { lastScan={lastDurationMs:Math.round(performance.now()-started),lastFinishedAt:new Date().toISOString(),failed:true};status('usage-warning', '本机用量扫描或历史备份未完成，原账本已保留；请检查数据目录、备份及权限后重试。'); }
   finally { scanning = false; }
 }
 async function prepareConnection() {
@@ -137,6 +141,7 @@ async function main() {
   const priceTimer = setInterval(() => void syncPrices(), 60 * 60 * 1000);
   const quotaTimer = setInterval(() => void quotas.refresh(), 60 * 1000);
   const build = JSON.parse(await readFile(path.join(path.dirname(root), 'BUILD-INFO.json'), 'utf8'));
+  buildVersion=build.version;
   updater = createUpdater({ root: path.dirname(root), dataDir: defaultDataDir(), version: build.version,
     uiPid: Number(option('--ui-pid')), status, signal: lifecycle.signal });
   let updateTimer;
@@ -147,6 +152,21 @@ async function main() {
     if (line.length > 384 * 1024) return;
     let value; try { value = JSON.parse(line); } catch { return; }
     if (updating && value.action !== 'exit') return;
+    if(['maintenance-status','backup-list','backup-preview','backup-restore'].includes(value.action)){
+      try{
+        if(value.action==='maintenance-status'){
+          const report=diagnosticStatus({version:buildVersion,enabled,sessions,scanning,scanMetrics:lastScan,quotas:quotas.snapshot(),pricing:priceSync.metadata()});
+          const renderers=[];for(const session of sessions.values())try{renderers.push(await session.diagnostics());}catch{renderers.push({available:false});}
+          status('maintenance-status','诊断状态已更新。',{report:{...report,renderers}});
+        }else if(value.action==='backup-list')status('backup-list','备份列表已更新。',{report:await usage.listBackups()});
+        else if(value.action==='backup-preview'){
+          if(typeof value.requestId!=='string'||!/^[a-f0-9]{32}$/.test(value.requestId))throw Error('请选择备份并重新预览。');
+          status('backup-preview','恢复预览已生成，尚未修改账本。',{report:await usage.previewBackup(value.name),requestId:value.requestId});
+        }
+        else {const report=await usage.restoreBackup(value.token);status('backup-restored','已合并缺失记录，原有较新用量保留。',{report});await scan();}
+      }catch(error){status('maintenance-error',/^(正在|预览|账本|备份|请选择|合并|用量)/.test(error.message||'')?error.message:'维护操作未完成，请刷新列表后重试；现有数据保留。');}
+      return;
+    }
     if (value.action === 'quota-config') {
       try { quotas.configure(value.config); await quotas.refresh({ force: true }); }
       catch { status('quota-warning', 'API 配置未加载，请检查本机额度配置；原密钥文件已保留。'); }

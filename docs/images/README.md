@@ -1,5 +1,12 @@
 # Documentation Images
 
+## Maintenance and performance presets — 2026-12-18
+
+- `maintenance-alpha18-synthetic.png`: alpha.18 native EXE `--render-maintenance-preview`, with synthetic diagnosis and backup rows. It illustrates the implemented preview/confirm controls without reading or restoring a personal ledger.
+- `performance-presets-alpha18-synthetic.png`: isolated `standalone/browser-test.cjs` capture of the actual More settings tab and its four performance controls in a synthetic workspace.
+
+Both PNGs are copied unchanged from inspected test artifacts. They contain no live chat, real-account values, addresses or credentials. They demonstrate functionality, not resource benchmarks. Normal GPL-3.0-only project attribution applies.
+
 ## Installation and live feature captures supplied on 2026-12-11
 
 The owner supplied ten distinct screenshots for documentation and promotion: six installation/feature images and four additional images embedded in the locally edited article. Each original PNG below is copied byte-for-byte from that material. The two identical supplied wallpaper-history crops are represented by one file. No labels, numbers, notices, dates or artwork have been replaced or removed.

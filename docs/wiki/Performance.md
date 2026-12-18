@@ -2,7 +2,17 @@
 
 Visual effects use the same local CPU/GPU and memory resources as the Codex interface. Prism does not accelerate model responses. Resource use depends on the selected effects, window size, display scaling, graphics hardware, conversation and other running applications. A short stall after an update is a useful observation, but timing alone does not establish its cause.
 
-## Start with the controls already available
+## Apply a visual preset
+
+From alpha.18, open the palette → **更多 → 性能预设**. **轻量** keeps static themes, wallpapers and companions, disables animation/light effects and sets glass/image blur to zero. **均衡** uses default effect parameters. **完整** enables Ultra motion and continuous ambient effects. Theme, picture choice and companion placement stay unchanged. No preset is applied automatically during upgrade.
+
+The first selection saves your preceding visual parameters. Switching between presets keeps that original snapshot; **恢复原设置** restores it and clears the snapshot. Later theme/layout edits remain because restoration covers only the visual-performance parameters. Existing visual pause state stays as you set it. These are presets, not measured frame-rate/CPU guarantees. The restoration snapshot is local to this Codex origin and is separate from configuration export.
+
+![Performance presets in the More settings tab](../images/performance-presets-alpha18-synthetic.png)
+
+*Alpha.18 captured in an isolated synthetic workspace on 2026-12-18; no private conversation or account data is shown.*
+
+## Adjust individual effects
 
 Open the palette button, choose **外观**, then scroll inside the middle settings column. Change one setting at a time so that you can compare the same typing, scrolling or window movement.
 
@@ -16,7 +26,7 @@ Open the palette button, choose **外观**, then scroll inside the middle settin
 | **更多 → Powertools → 输入框任务流光 / 侧栏任务流光** | Disable task lighting if an active conversation remains slow. |
 | **外观 → 像素小伙伴** | Turn off **显示像素小伙伴**, or use **季节装饰 → 关闭**, to compare companion/seasonal rendering. |
 
-These are manual settings, not a new one-click performance preset. They save locally and can be restored individually. Reduced-motion preferences and background/idle suspension reduce some animation; they do not guarantee low resource use in every workload.
+These individual controls remain available alongside the presets. They save locally. Reduced-motion preferences and background/idle suspension reduce some animation; they do not guarantee low resource use in every workload.
 
 ## Compare three levels of suspension
 
@@ -44,4 +54,4 @@ Do not terminate an unidentified Node process: other applications may use Node t
 
 Local Token scans run on startup, every **30 seconds**, and on refresh/statistics requests. History scanning is incremental and bounded, although inventory, ledger validation, aggregation and backup work also have a cost. Large histories can take multiple passes. API quota checks run approximately every **5 minutes** per profile, with at most three network requests at once. Official price checks run at startup/when due, normally reusing a successful result for 24 hours. [Usage history](Usage-History.md) · [API quotas](API-Quotas.md) · [Price synchronization](Price-Sync.md).
 
-Alpha.17 fixes the native-to-backend UTF-8 input boundary. It does not change the automatic Token scan interval or introduce a performance mode. The project's functional/layout tests are not a benchmark or a promise of a fixed CPU, memory, frame-rate or hardware minimum. If a slowdown cannot be reproduced, retain that uncertainty and compare again when it occurs.
+Alpha.18 presets do not change the automatic Token scan interval. **维护中心** adds a manual 30-second sample and local diagnostic export; it does not continuously profile Codex or GPU work. [Diagnostic scope and controls](Maintenance.md). The project's functional/layout tests are not a benchmark or a promise of a fixed CPU, memory, frame-rate or hardware minimum. If a slowdown cannot be reproduced, retain that uncertainty and compare again when it occurs.

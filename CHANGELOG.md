@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0-alpha.18 — Performance presets and maintenance — 2026-12-18
+
+- Add Light/Balanced/Full visual presets and restoration of the preceding visual parameters; upgrade keeps the user's existing configuration.
+- Add a native Maintenance Center with aggregate health, bounded manual 30-second CPU/memory sampling and local diagnostic JSON export.
+- Browse usage checkpoints and preview a deduplicated merge before confirmation. Preserve newer records, hold conflicts, checkpoint before writes and reject changed/expired previews.
+- Bound eager backup-list reads and isolate maintenance from ongoing scans/recovery. No change to the collector interval, encrypted API profiles or Codex routing.
+
 ## 0.9.0-alpha.17 — Unicode backend input — 2026-12-17
 
 - Fix non-ASCII API names becoming replacement characters between the native window and Node backend. Send every native JSON command as explicit UTF-8 bytes without a BOM.

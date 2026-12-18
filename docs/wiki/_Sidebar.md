@@ -1,8 +1,8 @@
-**Prism for Codex · alpha.17**
+**Prism for Codex · alpha.18**
 
 - [Home](Home)
 - [Illustrated Installation and Tour](Illustrated-Guide)
-- [Install Prism alpha.17](Standalone)
+- [Install Prism alpha.18](Standalone)
 - [Multiple API Quotas](API-Quotas)
 - [Daily Use and Updates](Daily-Use)
 - [Check for Updates](Updates)
@@ -18,6 +18,7 @@
 - [FAQ](FAQ)
 - [Privacy and Permissions](Privacy-and-Permissions)
 - [Performance and Responsiveness](Performance)
+- [Maintenance: Diagnostics and Backups](Maintenance)
 - [Troubleshooting](Troubleshooting)
 - [Development](Development)
 - [Quick Installation](Installation)

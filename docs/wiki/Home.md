@@ -1,8 +1,8 @@
 # Prism for Codex — Start Here
 
-**Current: Prism Standalone 0.9.0-alpha.17 · Windows x64 preview**
+**Current: Prism Standalone 0.9.0-alpha.18 · Windows x64 preview**
 
-**[Download alpha.17](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.17) · [Install and connect](Standalone.md) · [Daily use](Daily-Use.md)**
+**[Download alpha.18](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.18) · [Install and connect](Standalone.md) · [Daily use](Daily-Use.md)**
 
 Prism combines themes, glass, wallpapers/history, conversation tools, local usage statistics and optional API quota monitoring in one independent application. **The runtime is bundled: extract the folder and open Prism.exe.** Install and sign in to Codex normally, then extract the full Prism portable ZIP and open **Prism.exe**.
 
@@ -11,6 +11,8 @@ Prism combines themes, glass, wallpapers/history, conversation tools, local usag
 *Owner-supplied workspace capture, provided on 2026-12-11. All records are selected; values are real partial local usage and known reference estimates, not a bill. Other screenshots use different times or selections. Wallpaper rights remain with their owners. See the [live screenshot gallery](Screenshots.md) for current and historical captures.*
 
 ## New user route
+
+New in alpha.18: [performance presets](Performance.md) with restoration, and a native [Maintenance Center](Maintenance.md) for manual diagnostics/export and confirmed numeric-history backup merges.
 
 Alpha.17 fixes Chinese/multilingual API names and alpha.16 restores saved accounts after startup; existing encrypted profiles are reused. [Performance and responsiveness](Performance.md) covers lighter settings and pause comparisons.
 
@@ -50,9 +52,9 @@ Alpha.13 retains confirmed history and adds backups/recovery ([tutorial](Usage-H
 
 ## Verify your installation
 
-The control window and detailed usage dialog must show **0.9.0-alpha.17**. Prism should report **已连接 Codex**, and the Codex palette/chart/shuffle controls should respond. A downloaded new ZIP does not replace a running old instance. Exit Prism completely and update desktop, Start-menu and pinned shortcuts to the new EXE.
+The control window and detailed usage dialog must show **0.9.0-alpha.18**. Prism should report **已连接 Codex**, and the Codex palette/chart/shuffle controls should respond. A downloaded new ZIP does not replace a running old instance. Exit Prism completely and update desktop, Start-menu and pinned shortcuts to the new EXE.
 
-The current validation includes **215 unit tests** and companion/browser regressions. Native layouts have checks at 100/125/150/200%. The alpha.4 live-host verification remains an earlier reference; companion gestures are checked in an isolated synthetic Codex workspace. These are functional checks, not performance benchmarks. See [validation](https://github.com/dandelion-fen/prism-for-codex/blob/main/docs/STANDALONE-VALIDATION.md).
+The current validation includes unit and companion/browser regressions, preset restoration, backup merges and native layouts at 100/125/150/200%. The alpha.4 live-host verification remains an earlier reference; new maintenance tests use isolated synthetic data. These are functional checks, not performance benchmarks. See [validation](https://github.com/dandelion-fen/prism-for-codex/blob/main/docs/STANDALONE-VALIDATION.md).
 
 The build is an unsigned Windows x64 alpha. Other host versions and platforms need separate validation.
 

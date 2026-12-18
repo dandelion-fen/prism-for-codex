@@ -1,6 +1,6 @@
 # 给 Codex 换上喜欢的样子：Prism for Codex 安装指南
 
-> **当前版本：0.9.0-alpha.17。** 已加入多 API 额度卡片、选中后显示的三色剩余额度圆环，修复重启后账户加载与中文名称乱码；同时保留历史用量账本、自动备份和官方参考价同步。[下载 alpha.17](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.17) · [API 额度教程](wiki/API-Quotas.md) · [性能与卡顿排查](wiki/Performance.md)。
+> **当前版本：0.9.0-alpha.18。** 新增轻量／均衡／完整性能预设、维护中心、手动 30 秒采样和用量备份预览恢复；同时保留多 API 额度卡片、三色剩余额度圆环、历史账本和官方参考价同步。[下载 alpha.18](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.18) · [维护中心教程](wiki/Maintenance.md) · [性能与卡顿排查](wiki/Performance.md)。
 
 每天都在用 Codex，工作区也可以更合自己的心意。
 
@@ -14,11 +14,11 @@
 
 **项目地址：** [Prism for Codex](https://github.com/dandelion-fen/prism-for-codex)
 
-**版本下载：** [0.9.0-alpha.17 Windows x64 便携版](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.17)
+**版本下载：** [0.9.0-alpha.18 Windows x64 便携版](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.18)
 
 **完整文档：** [项目 Wiki](https://github.com/dandelion-fen/prism-for-codex/wiki)
 
-> 本文安装指引更新至 **0.9.0-alpha.17**，更新于 **2026 年 12 月 17 日**，配图由项目作者提供，保留原始画面。下载入口截图仍显示当时的 **alpha.10**，用量面板截图显示 **alpha.11**；截图中的用量、费用和壁纸记录数均为拍摄时的本地状态。实际安装请按本文下载 alpha.17，后续版本可到 [Releases](https://github.com/dandelion-fen/prism-for-codex/releases) 查看。
+> 本文安装指引更新至 **0.9.0-alpha.18**，更新于 **2026 年 12 月 18 日**，配图由项目作者提供，保留原始画面。下载入口截图仍显示当时的 **alpha.10**，用量面板截图显示 **alpha.11**；截图中的用量、费用和壁纸记录数均为拍摄时的本地状态。实际安装请按本文下载 alpha.18，后续版本可到 [Releases](https://github.com/dandelion-fen/prism-for-codex/releases) 查看。
 
 网页配图使用轻量预览，点击图片可查看未修改的原始 PNG。[English illustrated guide](wiki/Illustrated-Guide.md)。
 
@@ -47,12 +47,12 @@ Prism 当前仍是非官方的 **Alpha 预览版**。已验证的参考环境为
 
 [![项目首页中的下载入口，红框标出“下载 alpha.10”链接](images/install-download-entry-20261211-preview.webp)](images/install-download-entry-20261211.png)
 
-*图 1：下载入口的位置示意。截图来自 alpha.10，本文安装版本为 alpha.17。*
+*图 1：下载入口的位置示意。截图来自 alpha.10，本文安装版本为 alpha.18。*
 
-也可以直接进入 **[alpha.17 发布页](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.17)**，展开 **Assets**，选择下面这个文件：
+也可以直接进入 **[alpha.18 发布页](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.18)**，展开 **Assets**，选择下面这个文件：
 
 ```text
-Prism-Standalone-0.9.0-alpha.17-win-x64.zip
+Prism-Standalone-0.9.0-alpha.18-win-x64.zip
 ```
 
 这是可以解压后运行的 Windows 便携包。名称中带 **Source** 的压缩包，以及 GitHub 自动生成的 **Source code**，用于获取源码；普通安装请选择上面带 **win-x64** 的文件。
@@ -107,7 +107,7 @@ prism_codex/
 
 看到以下状态，就可以开始使用了：
 
-1. Prism 控制窗口显示 **0.9.0-alpha.17**。
+1. Prism 控制窗口显示 **0.9.0-alpha.18**。
 2. 连接状态显示 **已连接 Codex**。
 3. Codex 页面出现 Prism 的调色盘、用量统计、随机壁纸等快捷入口，点击后能够打开相应面板。
 
@@ -184,7 +184,7 @@ prism_codex/
 
 **这个标记用于确认你正在查看哪个账户，不会切换 Codex 的实际 API 路由。** 服务商额度与本地 Token 参考费用独立计算；自动查询约每 5 分钟一次，失败时保留并标记上次结果。[完整字段、支持范围与安全说明](wiki/API-Quotas.md)。
 
-alpha.17 修复了“原生账户名称正确、Codex 卡片或快捷栏提示乱码”的问题。完整退出旧版再打开新版即可读取原有账户，无需重新命名或填写密钥。
+alpha.18 修复了“原生账户名称正确、Codex 卡片或快捷栏提示乱码”的问题。完整退出旧版再打开新版即可读取原有账户，无需重新命名或填写密钥。
 
 ### 和小喵、小蟹互动
 
@@ -218,7 +218,9 @@ Prism 在启动时扫描，运行时每 **30 秒**增量扫描一次，也支持
 
 ## 动效负载与卡顿排查
 
-Prism 的玻璃、光效和像素伙伴会使用本机 CPU、GPU 和内存，实际负载取决于配置、窗口大小和其他程序。想减轻效果开销，可以打开 **外观 → 光学与动态**，关闭 **持续环境波场**，选择 **轻柔／标准**，或者关闭 **轻量动态效果**；再按需降低 **玻璃模糊** 和 **背景 → 图片模糊**。这些是现有的独立设置，并非新增的一键性能模式。
+从 alpha.18 起，可直接打开调色盘 → **更多 → 性能预设**。**轻量**保留静态主题、壁纸和伙伴，关闭动画光效并降低模糊；**均衡**使用默认动效参数；**完整**开启灵动和持续波场。首次切换会保存原视觉参数，点击 **恢复原设置** 可还原；主题、壁纸选择和伙伴位置保留，升级本身不会自动套用预设。
+
+Prism 的玻璃、光效和像素伙伴会使用本机 CPU、GPU 和内存，实际负载取决于配置、窗口大小和其他程序。仍可在 **外观 → 光学与动态** 和模糊控制中单独调整。预设用于方便比较，不承诺固定 CPU、内存或帧率。
 
 | 操作 | 暂停或停止的范围 |
 | --- | --- |
@@ -229,6 +231,12 @@ Prism 的玻璃、光效和像素伙伴会使用本机 CPU、GPU 和内存，实
 遇到卡顿时，先区分“整台电脑都卡”和“只有 Codex 卡”，在发生时查看任务管理器的 CPU、内存、磁盘和 GPU，再用相同操作对比暂停前后。视觉效果也运行在 Codex 进程中，仅看到 Prism 主程序或后台占用低，不能据此排除渲染开销。更新后恰好卡顿、或稍后自行恢复，都不足以单独证明原因。
 
 无需通过重启 Codex、清空数据或反复重装来做第一轮对比。反馈时提供版本、效果设置、持续时间及暂停前后的变化，并遮住私人信息。[完整性能排查指南](wiki/Performance.md)。
+
+## 维护中心：诊断与备份恢复
+
+在 Prism 原生控制窗口或托盘菜单打开 **维护中心**。**刷新诊断**可查看版本、安装位置、连接页面数、最近扫描耗时、额度查询成功／错误数量及 Prism 加载节点数量。**采样 30 秒**手动开始，结束后自动停止，也可取消；**导出诊断报告**保存 JSON 到本机，不会自动上传。报告不含密钥、聊天、账户名称／地址、用量金额或安装路径；CPU 采样不包括 Codex 渲染和 GPU，仍需结合暂停前后对比。
+
+历史恢复按 **刷新备份列表 → 选中备份 → 预览所选备份 → 确认合并恢复** 操作。先看新增记录／Token、重复和冲突，再确认；只合并缺失记录，保留现有较新用量，恢复前自动保存检查点。预览有效期 10 分钟，账本或备份内容变化时需重新预览；大列表中的“待预览校验”条目会在选中预览时核验。恢复对象仅为数字用量，不包含聊天、壁纸和 API 密钥。[维护中心完整教程](wiki/Maintenance.md)。
 
 ## 日常启动和更新
 

@@ -20,6 +20,7 @@ import { createDockControls } from "./dock.js";
 import { createMascots } from "./mascots.js";
 import { createApiQuotaPanel } from "./api-quotas.js";
 import { activeQuota, quotaGauge } from "./quota-gauge.js";
+import { PERFORMANCE_KEY, capturePerformance, applyPerformance, restorePerformance } from "./performance-presets.js";
 
 const KEY = "codex-tweaks:prism-local:v1";
 const RUNTIME = Symbol.for("codex-tweaks.prism-local.runtime");
@@ -272,6 +273,23 @@ export function activate({ api, onCleanup, node, usageSource, wallpaperSource, n
   }
   function scheduleSync() {
     if (!disposed && !frame) frame = requestAnimationFrame(() => { frame = 0; sync(); });
+  }
+  function performancePreset(name) {
+    const previous=state;
+    try {
+      let saved;
+      const text=localStorage.getItem(PERFORMANCE_KEY);
+      if(name==='restore') {
+        saved=JSON.parse(text||'null');
+        state=restorePerformance(state,saved);
+      } else {
+        if(!text)localStorage.setItem(PERFORMANCE_KEY,JSON.stringify(capturePerformance(state)));
+        state=applyPerformance(state,name);
+      }
+      if(!persist()){state=previous;sync();return;}
+      if(name==='restore')localStorage.removeItem(PERFORMANCE_KEY);
+      sync();notify(name==='restore'?'已恢复切换预设前的视觉参数。':'性能预设已应用；主题、壁纸及伙伴位置保留。');
+    }catch{notify('性能预设未完成：请检查本地存储，或先应用一个预设。',true);}
   }
   function replaceWallpaper(record) {
     const previous = objectURL;
@@ -534,6 +552,13 @@ export function activate({ api, onCleanup, node, usageSource, wallpaperSource, n
       statistics.append(element("span", "", "用量统计"));
       usage.append(statistics);
       const power = section("Powertools");
+      const performance = section("性能预设");
+      const presets=element('div','pl-action-row');
+      for(const [name,label] of [['light','轻量'],['balanced','均衡'],['full','完整'],['restore','恢复原设置']]){
+        const button=element('button','pl-icon',label);button.type='button';button.setAttribute('aria-label','性能预设：'+label);
+        button.addEventListener('click',()=>performancePreset(name));presets.append(button);
+      }
+      performance.append(presets,element('p','pl-about','轻量保留静态主题、壁纸和伙伴；均衡使用默认动效；完整开启持续波场与灵动效果。首次切换前保存原视觉参数，可一键恢复。诊断与备份在 Prism 原生窗口「维护中心」。'));
       power.append(toggle("composerBeam", "输入框任务流光"), toggle("sidebarBeam", "侧栏任务流光"),
         select("beamPalette", "流光配色", [["gemini", "Gemini"], ["aurora", "Aurora"], ["colorful", "Colorful"], ["neon", "Neon"], ["accent", "主题强调色"]]),
         range("beamSpeed", "流光速度", 25, 200, "%"),
@@ -567,7 +592,7 @@ export function activate({ api, onCleanup, node, usageSource, wallpaperSource, n
       reset.append(element("span", "", "恢复默认外观"));
       config.append(row, reset);
       const pause = section("运行状态"); pause.append(toggle("paused", "暂停全部视觉效果"));
-      const about = section("Prism for Codex 0.9.0-alpha.14");
+      const about = section("Prism for Codex 0.9.0-alpha.18");
       about.append(element("p", "pl-about", "Unofficial Codex port · GPL-3.0-only"));
       const credit = element("a", "pl-credit", "Obsidian Prism · RMvdesi");
       credit.href = "https://github.com/RMvdesi/obsidian-prism";
@@ -577,7 +602,7 @@ export function activate({ api, onCleanup, node, usageSource, wallpaperSource, n
       powerCredit.href = "https://github.com/WhiteBr1ck/agy-powertools";
       powerCredit.target = "_blank"; powerCredit.rel = "noopener noreferrer";
       about.append(powerCredit);
-      content.append(usage, toolbar, power, conversation, config, pause, about);
+      content.append(usage, toolbar, performance, power, conversation, config, pause, about);
     }
     sync(); setBusy(busy);
   }

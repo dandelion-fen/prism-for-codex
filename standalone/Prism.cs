@@ -56,7 +56,7 @@ namespace PrismStandalone {
     }
 
     public sealed class PrismWindow : Form {
-        public const string Version="0.9.0-alpha.17";
+        public const string Version="0.9.0-alpha.18";
         private static readonly Color Canvas=Color.FromArgb(15,18,26), Surface=Color.FromArgb(22,27,38),
             Border=Color.FromArgb(40,48,64), Ink=Color.FromArgb(234,239,249), Muted=Color.FromArgb(147,159,182),
             Accent=Color.FromArgb(155,171,255), Green=Color.FromArgb(112,218,180), Amber=Color.FromArgb(234,188,119);
@@ -64,6 +64,8 @@ namespace PrismStandalone {
         private QuotaConfig quotaConfig=new QuotaConfig();
         private bool quotaVaultOk=true;
         private QuotaWindow quotaWindow;
+        private MaintenanceWindow maintenanceWindow;
+        private readonly PrismAction maintenanceButton;
         private Dictionary<string,object> quotaSnapshot;
         private ToolStripMenuItem updateMenuItem;
         private readonly PrismAction minimizeButton,maximizeButton,closeButton;
@@ -104,6 +106,7 @@ namespace PrismStandalone {
             pricesButton=Tile("同步参考价","refresh","检查官方模型与价格更新",delegate{Send("sync-prices");});
             guideButton=Tile("使用说明","book","安装、功能与常见问题",delegate{OpenGuide();});
             quotaButton=Tile("API 额度","chart","多个 API · 余额与用量",delegate{OpenQuotas();});
+            maintenanceButton=Action("维护中心","folder",delegate{OpenMaintenance();},false,true);
             logButton=Action("活动记录","chevron",delegate{showLog=!showLog;UpdateControls();},false,true);
             exitButton=Action("退出 Prism","exit",delegate{Exit();},false,true);
             updateButton=Action("检查更新","refresh",delegate{CheckOrInstallUpdate();},false,true);
@@ -118,6 +121,7 @@ namespace PrismStandalone {
             menu.Items.Add("API 额度与账户…",null,delegate{OpenQuotas();});
             menu.Items.Add("导入已有本地参考价",null,delegate{Send("import-prices");});
             menu.Items.Add("恢复历史用量…",null,delegate{RecoverUsage();});
+            menu.Items.Add("维护中心 · 诊断与备份…",null,delegate{OpenMaintenance();});
             updateMenuItem=new ToolStripMenuItem("检查更新");updateMenuItem.Click+=delegate{Restore();CheckOrInstallUpdate();};menu.Items.Add(updateMenuItem);
             menu.Items.Add(new ToolStripSeparator());menu.Items.Add("退出 Prism",null,delegate{Exit();});
             tray=new NotifyIcon{Text="Prism for Codex",Icon=Icon??SystemIcons.Application,Visible=!preview,ContextMenuStrip=menu};
@@ -150,6 +154,7 @@ namespace PrismStandalone {
             float split=(inner-16)*.59F;Position(scanButton,m+split-78,258,62,28);
             float tile=(inner-36)/4;Position(quotaButton,m,446,tile,78);Position(directoryButton,m+tile+12,446,tile,78);Position(pricesButton,m+2*(tile+12),446,tile,78);Position(guideButton,m+3*(tile+12),446,tile,78);
             Position(logButton,w-154,408,126,30);Position(exitButton,w-146,h-48,118,30);
+            Position(maintenanceButton,w-282,408,120,30);
             Position(updateButton,w-356,h-48,196,30);
             Position(minimizeButton,w-128,8,36,28);Position(maximizeButton,w-88,8,36,28);Position(closeButton,w-48,8,36,28);
             toolsArea=new RectangleF(m,446,inner,Math.Max(78,h-530));
@@ -259,6 +264,9 @@ namespace PrismStandalone {
         private void ApplyEvent(Dictionary<string,object> value) {
             if(!value.ContainsKey("kind")||!value.ContainsKey("message"))return;
             string kind=Convert.ToString(value["kind"]),message=Convert.ToString(value["message"]);
+            if(kind.StartsWith("backup-",StringComparison.Ordinal)||kind=="maintenance-status"||kind=="maintenance-error"){
+                if(maintenanceWindow!=null&&!maintenanceWindow.IsDisposed)maintenanceWindow.Receive(value);return;
+            }
             if(kind=="quota-ready"){if(quotaVaultOk)SendQuotaConfig();return;}
             if(kind=="quotas"){object snapshot;if(value.TryGetValue("snapshot",out snapshot)){quotaSnapshot=snapshot as Dictionary<string,object>;if(quotaWindow!=null&&!quotaWindow.IsDisposed)quotaWindow.SetSnapshot(quotaSnapshot);}return;}
             if(kind=="quota-manage"){OpenQuotas();return;}
@@ -285,6 +293,8 @@ namespace PrismStandalone {
             tips.SetToolTip(scanButton,scanNote);UpdateControls();
         }
         private void ShowNotice(string message){notice=message;noticeUntil=DateTime.Now.AddSeconds(12);noticeTimer.Start();Invalidate();}
+        private void OpenMaintenance(){if(maintenanceWindow==null||maintenanceWindow.IsDisposed)maintenanceWindow=new MaintenanceWindow(v=>{if(!preview)SendObject(v);},()=>backend,root);
+            maintenanceWindow.Show();if(maintenanceWindow.WindowState==FormWindowState.Minimized)maintenanceWindow.WindowState=FormWindowState.Normal;maintenanceWindow.Activate();}
         private void OpenQuotas(){
             if(!quotaVaultOk){MessageBox.Show(this,"本机 API 密钥文件无法解密。为避免覆盖，账户编辑已暂停。请在原 Windows 用户下打开，或备份数据目录中的 api-accounts-v1.dpapi 后重新配置。","API 额度",MessageBoxButtons.OK,MessageBoxIcon.Information);return;}
             if(quotaWindow==null||quotaWindow.IsDisposed)quotaWindow=new QuotaWindow(()=>quotaConfig,SaveQuotaConfig,id=>SendObject(new Dictionary<string,object>{{"action","quota-refresh"},{"id",id}}));
@@ -346,6 +356,8 @@ namespace PrismStandalone {
             if(Array.IndexOf(args,"--test-quota-vault")>=0){QuotaVault.Verify(args[Array.IndexOf(args,"--test-quota-vault")+1]);return;}
             Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
             if(Array.IndexOf(args,"--render-quota-preview")>=0){QuotaWindow.RenderPreview(args[Array.IndexOf(args,"--render-quota-preview")+1]);return;}
+            if(Array.IndexOf(args,"--render-maintenance-preview")>=0){MaintenanceWindow.RenderPreview(args[Array.IndexOf(args,"--render-maintenance-preview")+1]);return;}
+            if(Array.IndexOf(args,"--test-maintenance-sampling")>=0){MaintenanceWindow.VerifySampling(args[Array.IndexOf(args,"--test-maintenance-sampling")+1]);return;}
             if(previewMode){int i=Array.IndexOf(args,"--render-preview");string folder=args[i+1];Directory.CreateDirectory(folder);
                 using(var window=new PrismWindow(true)){window.Show();Application.DoEvents();window.VerifyUi();
                     foreach(float factor in new[]{1F,1.25F,1.5F,2F}){window.scale=factor;window.ClientSize=new Size((int)(860*factor),(int)(620*factor));window.LayoutActions();window.SetPreview("connected");Application.DoEvents();using(var image=new Bitmap(window.Width,window.Height)){window.DrawToBitmap(image,new Rectangle(Point.Empty,window.Size));image.Save(Path.Combine(folder,"prism-ui-"+(int)(factor*100)+".png"),ImageFormat.Png);}}

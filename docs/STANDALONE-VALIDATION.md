@@ -1,6 +1,17 @@
-# Standalone 0.9.0-alpha.17 validation — 2026-12-17
+# Standalone 0.9.0-alpha.18 validation — 2026-12-18
 
-The current publication uses **0.9.0-alpha.17**, correcting Unicode native/backend input and retaining saved-profile startup restoration, redesigned API cards and the conditional remaining-quota toolbar ring.
+The current version is **0.9.0-alpha.18**, adding visual presets/restoration and a native Maintenance Center for diagnostic sampling/export and numeric-history backup previews/merges. Existing Unicode, saved-profile startup, quota-ring and usage behavior remain covered.
+
+## Alpha.18 maintenance and performance checks
+
+**225 local unit tests passed on Windows.** The final isolated CDP run and native dashboard/maintenance/quota fixtures also passed. Backup tests conservatively hold a candidate lineage when applying it could split current unresolved child evidence and count it twice.
+
+- Presets retain personal theme, wallpaper/layout and companion positions; the preceding visual parameters restore exactly. CDP browser checks exercise all three presets and restoration through actual buttons.
+- Backup tests cover additive merge, duplicates, conflicting counters, independent sessions/forks, changed/expired/replayed previews, invalid/timezone/future evidence and rejected paths/links. A native-scanner integration checks checkpoint creation, source return and restart without duplicate tokens. A separately bundled host verifies the native maintenance JSON protocol against isolated data.
+- Native checks cover backup selection, preview confirmation gate, stale-preview invalidation, report omission of paths/tokens and unavailable-backend cancellation. A real 30-second fixture checks automatic timer termination and JSON export. Synthetic process samples are functional validation, not a resource benchmark.
+- The diagnostic schema whitelists aggregate status and effect settings; reports omit chats, credentials, labels/addresses, model IDs and usage amounts. CPU/memory sampling excludes Codex rendering/GPU overhead.
+
+New maintenance tests use temporary data, not a real user's recovery operation. Existing main-window 100/125/150/200% layouts, quota vault/cards and update transaction regressions remain part of validation. Per-run evidence and CI establish the final result; historical counts below describe those earlier versions.
 
 ## Alpha.17 Unicode transport regression
 

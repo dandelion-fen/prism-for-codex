@@ -1,4 +1,4 @@
-# Daily Use — Prism Standalone 0.9.0-alpha.17
+# Daily Use — Prism Standalone 0.9.0-alpha.18
 
 ## Start
 
@@ -6,7 +6,7 @@ Open **Prism.exe**, or a shortcut pointing to the current extracted EXE. Leave P
 
 If Codex is closed, Prism attempts to launch it with a local connection. If Codex is running without a usable connection, save work and fully quit Codex before using **连接 Codex**. An existing verified connection can be reused without restarting Codex.
 
-Check **0.9.0-alpha.17** and **已连接 Codex**. See [Standalone](Standalone.md) for all startup states.
+Check **0.9.0-alpha.18** and **已连接 Codex**. See [Standalone](Standalone.md) for all startup states.
 
 ## Use the controls
 
@@ -24,7 +24,7 @@ Changes save locally. Configuration export contains settings, not picture pixels
 
 ## Adjust visual load
 
-For a lighter setup, open **外观 → 光学与动态**: leave **持续环境波场** off, start with **轻柔 / 标准**, or disable **轻量动态效果** for comparison. Lower **玻璃模糊** and **背景 → 图片模糊** if needed. These are individual settings, not a bundled performance preset. Use [Performance and Responsiveness](Performance.md) for all controls and a repeatable slowdown check.
+Open **更多 → 性能预设** for **轻量 / 均衡 / 完整 / 恢复原设置**. The first selection keeps your preceding visual parameters; upgrade itself does not change them. Individual effects remain under **外观 → 光学与动态** and the blur controls. Use [Performance and Responsiveness](Performance.md) for a repeatable slowdown comparison, or native **维护中心** for a manual sample/export and backup preview. [Maintenance guide](Maintenance.md).
 
 ## Tray, pause and exit
 
@@ -48,4 +48,4 @@ The toolbar's pause button controls visual treatment. The native control window'
 
 A new ZIP does not update an already-running process. Use a shortcut to the current Prism EXE. Do not clear Codex browser storage; existing themes and wallpaper history are reused.
 
-The latest release is [alpha.17](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.17). From alpha.8 onward, use the native **检查更新** button or tray entry. A newer version changes the button to **更新至 VERSION**; your confirmation authorizes download/verification and automatic restart of Prism and Codex. The installed path is preserved and an old-folder backup is retained. See [Updates](Updates.md). Windows login-startup installation remains manual.
+The latest release is [alpha.18](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.18). From alpha.8 onward, use the native **检查更新** button or tray entry. A newer version changes the button to **更新至 VERSION**; your confirmation authorizes download/verification and automatic restart of Prism and Codex. The installed path is preserved and an old-folder backup is retained. See [Updates](Updates.md). Windows login-startup installation remains manual.

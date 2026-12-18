@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { resolveReferencePrice, OFFICIAL_PRICE_DATE, OFFICIAL_PRICE_SOURCE } from './official-prices.js';
 import { createUsageStore, numericKey, MAX_EVENTS, MAX_FILES } from './usage-store.js';
 import { planLegacyRecovery, readLegacyUsage } from './usage-recovery.js';
+import { createBackupManager } from './backup-manager.js';
 
 const MAX_LINE = 2 * 1024 * 1024;
 const number = value => Number.isSafeInteger(value) && value >= 0;
@@ -288,8 +289,19 @@ export function createNativeUsage({ home = process.env.CODEX_HOME || path.join(o
     if (!inFlight) inFlight = scan(options).finally(() => { inFlight = null; });
     return inFlight;
   }
-  return { loadSnapshot, recoverLegacy(filename, { preview = false } = {}) {
-    if (inFlight || recoveryFlight) return Promise.reject(Error('正在扫描或恢复，请稍后重试。'));
+  let maintenanceFlight=null;
+  const backups=createBackupManager({dataDir,timezone,now,getState:async()=>{await load();return state;},commit:async merged=>{
+    await store.checkpoint(state);await store.save(merged);state=merged;eventCount=Object.keys(state.events).length;indexRecovery();
+  }});
+  const maintenance=async(method,value)=>{
+    if(inFlight||recoveryFlight||maintenanceFlight)throw Error('正在扫描或恢复，请稍后重试。');
+    maintenanceFlight=backups[method](value);try{return await maintenanceFlight;}finally{maintenanceFlight=null;}
+  };
+  const regularSnapshot=loadSnapshot;
+  return { loadSnapshot(options){return maintenanceFlight?maintenanceFlight.then(()=>regularSnapshot(options)):regularSnapshot(options);},
+    listBackups:()=>maintenance('list'),previewBackup:name=>maintenance('preview',name),restoreBackup:token=>maintenance('restore',token),
+    recoverLegacy(filename, { preview = false } = {}) {
+    if (inFlight || recoveryFlight || maintenanceFlight) return Promise.reject(Error('正在扫描或恢复，请稍后重试。'));
     recoveryFlight = (async () => {
       await scan();
       if (Object.values(state.files).some(f=>!f.missing && f.offset < (f.size??0))) throw Error('请先等待日志补扫完成再恢复。');

@@ -14,7 +14,7 @@ The homepage selects all records. Its real partial totals and known reference es
 
 [![Project-page download entry](../images/install-download-entry-20261211-preview.webp)](../images/install-download-entry-20261211.png)
 
-The red box identifies the download entry. It still says alpha.10; use the [alpha.17 release](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.17) for this guide and choose the Windows x64 portable ZIP.
+The red box identifies the download entry. It still says alpha.10; use the [alpha.18 release](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.18) for this guide and choose the Windows x64 portable ZIP.
 
 ### Launch the extracted program
 

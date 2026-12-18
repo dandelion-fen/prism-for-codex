@@ -1,4 +1,4 @@
-# Install Prism Standalone 0.9.0-alpha.17
+# Install Prism Standalone 0.9.0-alpha.18
 
 **Windows x64 preview. Codex is the only external application required.** Prism includes its own runtime, loader, tray app and native statistics collector. Open the extracted EXE; the runtime is included.
 
@@ -6,10 +6,10 @@
 
 Follow the [illustrated installation and feature tour](Illustrated-Guide.md) for all ten new screenshots.
 
-Open the [alpha.17 release](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.17) and download:
+Open the [alpha.18 release](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.18) and download:
 
-- **Prism-Standalone-0.9.0-alpha.17-win-x64.zip** — runnable folder, runtime, English/Chinese guides, legal notices and corresponding source.
-- **Prism-Standalone-0.9.0-alpha.17-win-x64.zip.sha256** — checksum for that ZIP.
+- **Prism-Standalone-0.9.0-alpha.18-win-x64.zip** — runnable folder, runtime, English/Chinese guides, legal notices and corresponding source.
+- **Prism-Standalone-0.9.0-alpha.18-win-x64.zip.sha256** — checksum for that ZIP.
 
 Choose the runnable **win-x64.zip**, rather than **Source** or GitHub's automatic **Source code** archive.
 
@@ -41,7 +41,7 @@ Open the extracted **Prism.exe**.
 
 New launches use **127.0.0.1:9346**. An existing **9335** connection is reused only after checking listener ownership. Routine connection does not force-close your active chat. The separate [update action](Updates.md) restarts Prism/Codex only after native confirmation.
 
-Confirm **0.9.0-alpha.17**, **已连接 Codex**, and working palette/chart/shuffle buttons in Codex.
+Confirm **0.9.0-alpha.18**, **已连接 Codex**, and working palette/chart/shuffle buttons in Codex.
 
 ![Current control center](../images/standalone-control-center.png)
 

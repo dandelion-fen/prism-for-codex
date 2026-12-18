@@ -7,7 +7,7 @@ const { pathToFileURL } = require('node:url');
 const { chromium } = require('playwright');
 
 const root = path.resolve(__dirname,'..');
-const standaloneOut = process.env.PRISM_STANDALONE_OUT || path.join(root,'dist/Prism-Standalone-0.9.0-alpha.17-win-x64');
+const standaloneOut = process.env.PRISM_STANDALONE_OUT || path.join(root,'dist/Prism-Standalone-0.9.0-alpha.18-win-x64');
 const artifactDir = path.join(root,'tests/artifacts/standalone');
 async function listen(server) { await new Promise((resolve,reject)=>{ server.once('error',reject); server.listen(0,'127.0.0.1',resolve); }); return server.address().port; }
 async function main() {
@@ -131,11 +131,28 @@ async function main() {
     assert.equal(await page.locator('.pl-mascots').getAttribute('data-pose'),'pet');
     await page.getByRole('button',{name:'Prism Local 外观',exact:true}).click();
     await page.getByRole('tab',{name:'外观',exact:true}).waitFor();
+    await page.getByRole('tab',{name:'更多',exact:true}).click();
+    const originalPerformance=await page.evaluate(()=>JSON.parse(localStorage.getItem('codex-tweaks:prism-local:v1')||'null'));
+    await page.getByRole('button',{name:'性能预设：轻量',exact:true}).click();
+    let performanceConfig=await page.evaluate(()=>JSON.parse(localStorage.getItem('codex-tweaks:prism-local:v1')));
+    assert.equal(performanceConfig.motion,false);assert.equal(performanceConfig.glassBlur,0);assert.equal(performanceConfig.optics,false);
+    assert.equal(performanceConfig.mascots,true);assert.equal(performanceConfig.wallpaperEnabled,true);
+    await page.getByRole('button',{name:'性能预设：完整',exact:true}).click();
+    performanceConfig=await page.evaluate(()=>JSON.parse(localStorage.getItem('codex-tweaks:prism-local:v1')));
+    assert.equal(performanceConfig.continuousAmbient,true);assert.equal(performanceConfig.motionLevel,'ultra');
+    await page.getByRole('button',{name:'性能预设：均衡',exact:true}).click();
+    assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('codex-tweaks:prism-local:v1')).motionLevel),'standard');
+    await page.getByRole('button',{name:'性能预设：恢复原设置',exact:true}).click();
+    assert.equal(await page.evaluate(()=>localStorage.getItem('prism:performance-original:v1')),null);
+    if(originalPerformance)assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('codex-tweaks:prism-local:v1'))),originalPerformance);
+    const diagnostic=await session.diagnostics();assert.equal(diagnostic.roots,1);assert.equal(diagnostic.styles,1);
+    assert.doesNotMatch(JSON.stringify(diagnostic),/Primary API|example\.com/);
+    await page.screenshot({path:path.join(artifactDir,'performance-presets-synthetic.png')});
     await page.getByRole('button',{name:'关闭外观设置',exact:true}).click();
     await page.getByRole('button',{name:'Prism 用量统计',exact:true}).click();
     await page.waitForFunction(()=>document.querySelector('.pl-usage-message')?.textContent.includes('Prism 内置采集'));
     assert.ok(calls.length>=1);
-    assert.equal(await page.locator('.pl-usage-build').innerText(),'0.9.0-alpha.17');
+    assert.equal(await page.locator('.pl-usage-build').innerText(),'0.9.0-alpha.18');
     assert.match(await page.locator('.pl-usage-pricing').innerText(),/官方 Standard/);
     assert.equal(await page.locator('.pl-usage-metric-value').nth(2).innerText(),'$2.05');
     assert.equal(await page.locator('.pl-usage-daily tbody tr').count(),1);

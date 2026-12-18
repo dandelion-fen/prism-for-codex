@@ -50,6 +50,8 @@ Search/export accesses the visible user/assistant messages already loaded in the
 
 ## Reporting and removal
 
+Alpha.18 **维护中心** returns aggregate health and an optional manual 30-second native/backend CPU-memory sample. Export saves a JSON report only to the local path you choose; it excludes installation paths, chats, model IDs, usage amounts, account names/addresses and keys. No report is uploaded automatically. Backup previews read only recognized numeric checkpoints; confirmation merges accepted missing events with a pre-write recovery checkpoint. [Diagnostic and recovery scope](Maintenance.md).
+
 Do not publish indexes, raw logs, keys or private chats. Remove personal data from screenshots and error excerpts. To remove Prism, exit it and remove the extracted application folder; settings/pictures and the private data directory are separate.
 
 ## License and source attribution

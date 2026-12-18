@@ -14,7 +14,7 @@ Open **Prism.exe**, or a shortcut to its current location. Prism attempts to lau
 
 ## Why did I keep opening an old version?
 
-A new ZIP does not replace a running instance or every shortcut. Click **退出 Prism**, update desktop/Start-menu/pinned links to the new EXE, and check **0.9.0-alpha.17** in the control window and statistics dialog. X only hides Prism in the tray.
+A new ZIP does not replace a running instance or every shortcut. Click **退出 Prism**, update desktop/Start-menu/pinned links to the new EXE, and check **0.9.0-alpha.18** in the control window and statistics dialog. X only hides Prism in the tray.
 
 ## Why is a historical reference cost partial?
 
@@ -30,7 +30,7 @@ Prism customizes the local interface. Model responses still depend on Codex and 
 
 ## Why is my Chinese API name garbled only inside Codex?
 
-Alpha.17 fixes a native/backend input-encoding mismatch. If the native window still shows the correct saved name, fully exit the old Prism and reopen alpha.17; existing encrypted accounts are retained. Renaming the profile or re-entering the key is unnecessary. See [Troubleshooting](Troubleshooting.md).
+Alpha.17 fixes a native/backend input-encoding mismatch. If the native window still shows the correct saved name, fully exit the old Prism and reopen alpha.18; existing encrypted accounts are retained. Renaming the profile or re-entering the key is unnecessary. See [Troubleshooting](Troubleshooting.md).
 
 ## Is a short slowdown after updating proof of a Prism problem?
 
