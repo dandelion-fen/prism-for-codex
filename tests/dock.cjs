@@ -28,7 +28,9 @@ async function main() {
     const minimize = () => page.getByRole('button', { name: '最小化 Prism 快捷栏', exact: true });
     const expand = () => page.getByRole('button', { name: '展开 Prism 快捷栏', exact: true });
     const stored = () => page.evaluate(key => JSON.parse(localStorage.getItem(key) || '{}'), key);
-    const safe = async () => assert(await dock.evaluate(n => { const r=n.getBoundingClientRect();return r.left>=7&&r.top>=43&&r.right<=innerWidth-7&&r.bottom<=innerHeight-7; }));
+    // ResizeObserver/requestAnimationFrame repositions the dock asynchronously.
+    // Wait for the same strict bounds instead of racing that next-frame update.
+    const safe = () => page.waitForFunction(() => { const r=document.querySelector('.pl-dock').getBoundingClientRect();return r.left>=7&&r.top>=43&&r.right<=innerWidth-7&&r.bottom<=innerHeight-7; },null,{timeout:3000});
     const drag = async (target, dx, dy) => {
       const b=await target.boundingBox(); await page.mouse.move(b.x+b.width/2,b.y+b.height/2); await page.mouse.down();
       await page.mouse.move(b.x+b.width/2+dx,b.y+b.height/2+dy,{steps:10}); await page.mouse.up();
