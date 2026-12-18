@@ -221,12 +221,15 @@ export function createNativeUsage({ home = process.env.CODEX_HOME || path.join(o
     const inventory = await listLogs(home);
     incomplete ||= inventory.limited;
     const inventoryIds = new Set(inventory.files.map(item => hash(path.relative(home, item.file))));
-    if (!inventory.limited) for (const [id,f] of Object.entries(state.files)) f.missing = !inventoryIds.has(id);
+    // Keep the previous missing flag until the returned file is reconciled. A
+    // recreated file can reuse an inode and grow past the old offset, so identity
+    // and size alone do not prove that appending from that offset is valid.
+    if (!inventory.limited) for (const [id,f] of Object.entries(state.files)) if(!inventoryIds.has(id))f.missing=true;
     for (const item of inventory.files) {
       signal?.throwIfAborted();
       const id = hash(path.relative(home, item.file));
       let fileState = state.files[id];
-      if (!fileState || fileState.offset > item.size || fileState.identity !== item.identity ||
+      if (!fileState || fileState.missing || fileState.offset > item.size || fileState.identity !== item.identity ||
         (fileState.size === item.size && fileState.mtime !== item.mtime)) {
         if (!fileState && Object.keys(state.files).length >= MAX_FILES) { incomplete = true; continue; }
         const generation = fileState ? hash(id + ':' + item.identity + ':' + item.size + ':' + item.mtime) : id;

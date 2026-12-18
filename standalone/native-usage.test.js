@@ -99,10 +99,14 @@ test('rewritten conflicting evidence and source deletion preserve confirmed hist
   let snapshot=await f.scanner.loadSnapshot();
   assert.equal(tokens(snapshot),120); assert.equal(snapshot.history.conflicts,1);
   assert.equal(snapshot.history.retainedTokens,120);
-  await rm(file); snapshot=await f.scanner.loadSnapshot();
+  // Move out and back to force identical file identity on every OS, including
+  // the inode-reuse case that made delete/recreate nondeterministic on Linux.
+  const parked=path.join(f.root,'parked.jsonl');
+  await rename(file,parked); snapshot=await f.scanner.loadSnapshot();
   assert.equal(tokens(snapshot),120); assert.equal(snapshot.history.missingSources,1);
   assert.equal(tokens(await createNativeUsage(f.config).loadSnapshot()),120);
-  await writeFile(file,lines([meta('a'),context('model-a'),event('2026-12-08T00:00:00Z',usage(100,50,20))]));
+  await writeFile(parked,lines([meta('a'),context('model-a'),event('2026-12-08T00:00:00Z',usage(100,50,20))]));
+  await rename(parked,file);
   snapshot=await f.scanner.loadSnapshot();
   assert.equal(tokens(snapshot),120); assert.equal(snapshot.history.retainedTokens,0);
 });

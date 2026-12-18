@@ -2,6 +2,8 @@
 
 ## 0.9.0-alpha.18 — Performance presets and maintenance — 2026-12-18
 
+- Reconcile returned missing sources from offset zero, including reused file identities; retain confirmed totals and deduplicate replay.
+
 - Add Light/Balanced/Full visual presets and restoration of the preceding visual parameters; upgrade keeps the user's existing configuration.
 - Add a native Maintenance Center with aggregate health, bounded manual 30-second CPU/memory sampling and local diagnostic JSON export.
 - Browse usage checkpoints and preview a deduplicated merge before confirmation. Preserve newer records, hold conflicts, checkpoint before writes and reject changed/expired previews.

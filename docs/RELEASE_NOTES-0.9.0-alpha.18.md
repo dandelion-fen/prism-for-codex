@@ -8,6 +8,8 @@ Prism now provides three visual performance presets, a native diagnostic report 
 
 The list shows at most 100 backup entries and limits eager reads; deferred entries are validated on preview. Invalid, foreign-timezone or unsupported backups cannot be merged. This restores numeric history only, not chats, images or credentials. Existing legacy schema-v6 import remains a separate tray action.
 
+This release also rereads a previously missing source from its beginning when it returns, even if the operating system reused the same file identity. Confirmed history stays deduplicated and the source-availability status can reconcile correctly. The regression uses a deterministic move/return fixture rather than relying on inode reuse.
+
 Validation includes 225 local unit tests, isolated CDP preset/restore and diagnostic checks, native maintenance/backup preview/export tests, a real bounded 30-second sampling fixture, existing quota-vault and layout tests, and source-return/restart deduplication. No real personal backup is restored as a test.
 
 Download **Prism-Standalone-0.9.0-alpha.18-win-x64.zip** and its SHA256 file. [Maintenance guide](https://github.com/dandelion-fen/prism-for-codex/wiki/Maintenance) · [Performance guide](https://github.com/dandelion-fen/prism-for-codex/wiki/Performance).

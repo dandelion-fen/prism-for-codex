@@ -6,6 +6,8 @@ The current version is **0.9.0-alpha.18**, adding visual presets/restoration and
 
 **225 local unit tests passed on Windows.** The final isolated CDP run and native dashboard/maintenance/quota fixtures also passed. Backup tests conservatively hold a candidate lineage when applying it could split current unresolved child evidence and count it twice.
 
+The first Linux CI run exposed the previously intermittent returned-source retained-state regression. Missing sources now restart reconciliation from offset zero when they return; the test deterministically preserves file identity by moving the source out and back. Confirmed totals remain deduplicated. Final CI must cover the corrected commit.
+
 - Presets retain personal theme, wallpaper/layout and companion positions; the preceding visual parameters restore exactly. CDP browser checks exercise all three presets and restoration through actual buttons.
 - Backup tests cover additive merge, duplicates, conflicting counters, independent sessions/forks, changed/expired/replayed previews, invalid/timezone/future evidence and rejected paths/links. A native-scanner integration checks checkpoint creation, source return and restart without duplicate tokens. A separately bundled host verifies the native maintenance JSON protocol against isolated data.
 - Native checks cover backup selection, preview confirmation gate, stale-preview invalidation, report omission of paths/tokens and unavailable-backend cancellation. A real 30-second fixture checks automatic timer termination and JSON export. Synthetic process samples are functional validation, not a resource benchmark.
