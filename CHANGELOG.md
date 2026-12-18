@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0-alpha.19 — Update-check caching and cooldown — 2026-12-18
+
+- Persist successful public release metadata and reuse it for startup checks within 24 hours; manual checks wait at least five minutes and use ETag revalidation.
+- Honor GitHub Retry-After and exhausted-quota reset times, persist cooldown across restarts and increase repeated rate-limit backoff. Preserve a verified cached update on check failure.
+- Show a disabled retry-time button until the deadline. Distinguish ordinary HTTP 403 from rate limiting; no GitHub token or API relay credentials are read.
+
+
 ## 0.9.0-alpha.18 — Performance presets and maintenance — 2026-12-18
 
 - Reconcile returned missing sources from offset zero, including reused file identities; retain confirmed totals and deduplicate replay.

@@ -217,6 +217,6 @@ async function main() {
   status('quota-ready', 'API 账户后台已就绪。');
   await scan();
   if (!exiting) await connect();
-  if (!exiting) updateTimer = setTimeout(() => void updater.check(), 5000);
+  if (!exiting) updateTimer = setTimeout(() => void updater.check({automatic:true}), 5000);
 }
 main().catch(() => { status('error', 'Prism 启动失败，请确认便携文件夹完整且数据目录可写。'); process.exitCode = 1; });

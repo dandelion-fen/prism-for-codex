@@ -2,9 +2,9 @@
 
 **A standalone Windows companion for Codex Desktop: themes, glass effects, pixel companions, Alcy wallpaper history, conversation tools, local usage statistics and multiple API quota cards.**
 
-**Current version: 0.9.0-alpha.18 · Windows x64 preview**
+**Current version: 0.9.0-alpha.19 · Windows x64 preview**
 
-**[Download alpha.18](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.18) · [Illustrated guide](docs/wiki/Illustrated-Guide.md) · [中文图文教程](docs/PROMOTION-AND-INSTALL.zh-CN.md) · [Wiki](https://github.com/dandelion-fen/prism-for-codex/wiki)**
+**[Download alpha.19](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.19) · [Illustrated guide](docs/wiki/Illustrated-Guide.md) · [中文图文教程](docs/PROMOTION-AND-INSTALL.zh-CN.md) · [Wiki](https://github.com/dandelion-fen/prism-for-codex/wiki)**
 
 Prism includes its own loader, tray application, Node runtime and native local token collector. **Install Codex, then extract the Prism portable folder and open Prism.exe. Its runtime is included.** Codex keeps its existing sign-in/API configuration.
 
@@ -16,17 +16,17 @@ Prism includes its own loader, tray application, Node runtime and native local t
 
 ## Install in five steps
 
-1. Download **[Prism-Standalone-0.9.0-alpha.18-win-x64.zip](https://github.com/dandelion-fen/prism-for-codex/releases/download/v0.9.0-alpha.18/Prism-Standalone-0.9.0-alpha.18-win-x64.zip)**. The release includes a SHA256 checksum.
+1. Download **[Prism-Standalone-0.9.0-alpha.19-win-x64.zip](https://github.com/dandelion-fen/prism-for-codex/releases/download/v0.9.0-alpha.19/Prism-Standalone-0.9.0-alpha.19-win-x64.zip)**. The release includes a SHA256 checksum.
 2. Extract **the entire ZIP** into a permanent folder. Keep **Prism.exe**, **app/** and **runtime/** together. Run the extracted EXE.
 3. Exit any older Prism using **退出 Prism**. The window X only hides it in the tray. Keep existing settings and pictures.
 4. Open **Prism.exe**. If Codex is closed, Prism attempts to launch and connect. If Codex already has a verified local connection, it can reuse it. If Codex is running without a usable connection, save work and fully exit Codex before clicking **连接 Codex**. Prism does not force-close an active chat.
-5. Confirm **0.9.0-alpha.18** in the control window, **已连接 Codex**, and working palette/chart/shuffle controls inside Codex.
+5. Confirm **0.9.0-alpha.19** in the control window, **已连接 Codex**, and working palette/chart/shuffle controls inside Codex.
 
 ### Find the download and launch the EXE
 
 [![GitHub download entry highlighted by the owner](docs/images/install-download-entry-20261211-preview.webp)](docs/images/install-download-entry-20261211.png)
 
-*Owner-supplied download-page crop, provided on 2026-12-11. The screenshot still says alpha.10; use the alpha.18 Windows x64 ZIP linked above. Pick the runnable **win-x64.zip**, rather than **Source** or GitHub's automatic source archive.*
+*Owner-supplied download-page crop, provided on 2026-12-11. The screenshot still says alpha.10; use the alpha.19 Windows x64 ZIP linked above. Pick the runnable **win-x64.zip**, rather than **Source** or GitHub's automatic source archive.*
 
 [![Extracted portable folder with a red arrow pointing to Prism.exe](docs/images/install-prism-exe-20261211-preview.webp)](docs/images/install-prism-exe-20261211.png)
 
@@ -36,9 +36,11 @@ Prism includes its own loader, tray application, Node runtime and native local t
 
 ## Latest fixes and daily use
 
-**New in alpha.18:** **更多 → 性能预设** offers Light/Balanced/Full and **恢复原设置**. The native **维护中心** provides a manual 30-second diagnostic sample/export and a backup browser with preview-and-confirm merging. Newer usage stays, duplicates/conflicts are held, and a checkpoint is saved before recovery. Upgrade retains the current visual settings. [Maintenance tutorial](docs/wiki/Maintenance.md).
+**New in alpha.19:** update checks cache successful startup results for 24 hours, enforce a five-minute manual interval and retain GitHub retry deadlines across restarts. The native button shows when another check is allowed. [Update/cooldown guide](docs/wiki/Updates.md).
 
-**Alpha.17 fixes Chinese/multilingual API names appearing garbled in Codex cards and quota-ring tooltips.** Alpha.16 restores saved accounts and the current selection reliably after startup. Upgrade to alpha.18, fully exit the old Prism instance and reopen the current EXE; existing encrypted profiles are reused without renaming accounts or entering their keys again. [API setup and recovery](docs/wiki/API-Quotas.md).
+**Added in alpha.18:** **更多 → 性能预设** offers Light/Balanced/Full and **恢复原设置**. The native **维护中心** provides a manual 30-second diagnostic sample/export and a backup browser with preview-and-confirm merging. Newer usage stays, duplicates/conflicts are held, and a checkpoint is saved before recovery. Upgrade retains the current visual settings. [Maintenance tutorial](docs/wiki/Maintenance.md).
+
+**Alpha.17 fixes Chinese/multilingual API names appearing garbled in Codex cards and quota-ring tooltips.** Alpha.16 restores saved accounts and the current selection reliably after startup. Upgrade to alpha.19, fully exit the old Prism instance and reopen the current EXE; existing encrypted profiles are reused without renaming accounts or entering their keys again. [API setup and recovery](docs/wiki/API-Quotas.md).
 
 Appearance effects use local rendering resources. For a lighter configuration, turn off **持续环境波场**, choose **轻柔 / 标准** instead of **灵动 (Ultra)**, and lower **玻璃模糊**. The toolbar's **暂停视觉效果** provides a quick comparison while statistics remain available. **[Performance and responsiveness](docs/wiki/Performance.md)** explains settings, pause/exit differences and how to investigate a slowdown without restarting Codex.
 
@@ -158,7 +160,7 @@ Closing the window keeps Prism in the tray. Existing Codex settings and wallpape
 - [Live screenshot gallery](docs/wiki/Screenshots.md)
 - [Daily use](docs/wiki/Daily-Use.md), [controls](docs/wiki/Usage.md), [statistics and prices](docs/wiki/Usage-Statistics.md)
 - [Performance and responsiveness](docs/wiki/Performance.md), [troubleshooting](docs/wiki/Troubleshooting.md), [FAQ](docs/wiki/FAQ.md), [privacy](docs/wiki/Privacy-and-Permissions.md)
-- [Release notes](docs/RELEASE_NOTES-0.9.0-alpha.18.md), [changelog](CHANGELOG.md), [validation](docs/STANDALONE-VALIDATION.md)
+- [Release notes](docs/RELEASE_NOTES-0.9.0-alpha.19.md), [changelog](CHANGELOG.md), [validation](docs/STANDALONE-VALIDATION.md)
 
 **Validated:** shared/standalone unit tests, native-caption/companion/history/Today browser regressions, independent CDP injection/RPC/reload/cleanup, performance-preset restoration, backup-merge isolation and native layout checks at 100/125/150/200%. Maintenance sampling/export is checked with synthetic processes/data. Alpha.4 was previously verified in the actual reference Codex installation on **127.0.0.1:9346**; that earlier host check does not establish support for all current Codex versions. This remains an unsigned Windows x64 preview. See [current validation details](docs/STANDALONE-VALIDATION.md).
 
@@ -179,7 +181,7 @@ npm run test:update-windows
 npm run test:standalone-browser
 ```
 
-Output: **dist/Prism-Standalone-0.9.0-alpha.18-win-x64/**. The build verifies the bundled Node binary's upstream SHA256 and includes its license and corresponding source. Browser tests use an isolated Chrome profile. The development checkout's **.npmrc** requires **--include=dev** for development dependencies.
+Output: **dist/Prism-Standalone-0.9.0-alpha.19-win-x64/**. The build verifies the bundled Node binary's upstream SHA256 and includes its license and corresponding source. Browser tests use an isolated Chrome profile. The development checkout's **.npmrc** requires **--include=dev** for development dependencies.
 
 Do not rebuild over a running EXE. Set **PRISM_STANDALONE_OUT** to another output directory or stop that copy. **npm run package:release** builds a corresponding-source ZIP, not the portable executable; use the standalone build for the runnable folder.
 

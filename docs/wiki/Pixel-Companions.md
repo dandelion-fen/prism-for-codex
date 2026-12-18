@@ -64,7 +64,7 @@ The lower companion's winter hat yields to a rider so it does not overlap the st
 - Hidden pages, visual pause, missing or clipped composers, and open settings/dialogs temporarily hide companions and decorations.
 - Navigation, scroll and resize reattach them to the visible main/new-chat composer. Input, send, attachment and model controls remain available.
 
-If controls are missing, confirm **0.9.0-alpha.18** in the Prism window and usage dialog. Extracting a ZIP does not replace an older running instance. Exit the old Prism through **退出 Prism**, open the new EXE and correct old shortcuts. From alpha.8 onward the confirmed in-app updater retains the installation path. A future Codex layout change can require an adapter update.
+If controls are missing, confirm **0.9.0-alpha.19** in the Prism window and usage dialog. Extracting a ZIP does not replace an older running instance. Exit the old Prism through **退出 Prism**, open the new EXE and correct old shortcuts. From alpha.8 onward the confirmed in-app updater retains the installation path. A future Codex layout change can require an adapter update.
 
 ## Source and local behavior
 

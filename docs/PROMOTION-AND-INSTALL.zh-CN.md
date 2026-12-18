@@ -1,6 +1,6 @@
 # 给 Codex 换上喜欢的样子：Prism for Codex 安装指南
 
-> **当前版本：0.9.0-alpha.18。** 新增轻量／均衡／完整性能预设、维护中心、手动 30 秒采样和用量备份预览恢复；同时保留多 API 额度卡片、三色剩余额度圆环、历史账本和官方参考价同步。[下载 alpha.18](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.18) · [维护中心教程](wiki/Maintenance.md) · [性能与卡顿排查](wiki/Performance.md)。
+> **当前版本：0.9.0-alpha.19。** 更新检查加入缓存与限流冷却，减少重复请求；保留轻量／均衡／完整性能预设、维护中心、手动 30 秒采样和用量备份预览恢复；同时保留多 API 额度卡片、三色剩余额度圆环、历史账本和官方参考价同步。[下载 alpha.19](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.19) · [维护中心教程](wiki/Maintenance.md) · [性能与卡顿排查](wiki/Performance.md)。
 
 每天都在用 Codex，工作区也可以更合自己的心意。
 
@@ -14,11 +14,11 @@
 
 **项目地址：** [Prism for Codex](https://github.com/dandelion-fen/prism-for-codex)
 
-**版本下载：** [0.9.0-alpha.18 Windows x64 便携版](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.18)
+**版本下载：** [0.9.0-alpha.19 Windows x64 便携版](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.19)
 
 **完整文档：** [项目 Wiki](https://github.com/dandelion-fen/prism-for-codex/wiki)
 
-> 本文安装指引更新至 **0.9.0-alpha.18**，更新于 **2026 年 12 月 18 日**，配图由项目作者提供，保留原始画面。下载入口截图仍显示当时的 **alpha.10**，用量面板截图显示 **alpha.11**；截图中的用量、费用和壁纸记录数均为拍摄时的本地状态。实际安装请按本文下载 alpha.18，后续版本可到 [Releases](https://github.com/dandelion-fen/prism-for-codex/releases) 查看。
+> 本文安装指引更新至 **0.9.0-alpha.19**，更新于 **2026 年 12 月 18 日**，配图由项目作者提供，保留原始画面。下载入口截图仍显示当时的 **alpha.10**，用量面板截图显示 **alpha.11**；截图中的用量、费用和壁纸记录数均为拍摄时的本地状态。实际安装请按本文下载 alpha.19，后续版本可到 [Releases](https://github.com/dandelion-fen/prism-for-codex/releases) 查看。
 
 网页配图使用轻量预览，点击图片可查看未修改的原始 PNG。[English illustrated guide](wiki/Illustrated-Guide.md)。
 
@@ -47,12 +47,12 @@ Prism 当前仍是非官方的 **Alpha 预览版**。已验证的参考环境为
 
 [![项目首页中的下载入口，红框标出“下载 alpha.10”链接](images/install-download-entry-20261211-preview.webp)](images/install-download-entry-20261211.png)
 
-*图 1：下载入口的位置示意。截图来自 alpha.10，本文安装版本为 alpha.18。*
+*图 1：下载入口的位置示意。截图来自 alpha.10，本文安装版本为 alpha.19。*
 
-也可以直接进入 **[alpha.18 发布页](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.18)**，展开 **Assets**，选择下面这个文件：
+也可以直接进入 **[alpha.19 发布页](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.19)**，展开 **Assets**，选择下面这个文件：
 
 ```text
-Prism-Standalone-0.9.0-alpha.18-win-x64.zip
+Prism-Standalone-0.9.0-alpha.19-win-x64.zip
 ```
 
 这是可以解压后运行的 Windows 便携包。名称中带 **Source** 的压缩包，以及 GitHub 自动生成的 **Source code**，用于获取源码；普通安装请选择上面带 **win-x64** 的文件。
@@ -107,7 +107,7 @@ prism_codex/
 
 看到以下状态，就可以开始使用了：
 
-1. Prism 控制窗口显示 **0.9.0-alpha.18**。
+1. Prism 控制窗口显示 **0.9.0-alpha.19**。
 2. 连接状态显示 **已连接 Codex**。
 3. Codex 页面出现 Prism 的调色盘、用量统计、随机壁纸等快捷入口，点击后能够打开相应面板。
 
@@ -184,7 +184,7 @@ prism_codex/
 
 **这个标记用于确认你正在查看哪个账户，不会切换 Codex 的实际 API 路由。** 服务商额度与本地 Token 参考费用独立计算；自动查询约每 5 分钟一次，失败时保留并标记上次结果。[完整字段、支持范围与安全说明](wiki/API-Quotas.md)。
 
-alpha.18 修复了“原生账户名称正确、Codex 卡片或快捷栏提示乱码”的问题。完整退出旧版再打开新版即可读取原有账户，无需重新命名或填写密钥。
+alpha.17 修复了“原生账户名称正确、Codex 卡片或快捷栏提示乱码”的问题。完整退出旧版再打开新版即可读取原有账户，无需重新命名或填写密钥。
 
 ### 和小喵、小蟹互动
 

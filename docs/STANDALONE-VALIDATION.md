@@ -1,6 +1,10 @@
-# Standalone 0.9.0-alpha.18 validation — 2026-12-18
+# Standalone 0.9.0-alpha.19 validation — 2026-12-18
 
-The current version is **0.9.0-alpha.18**, adding visual presets/restoration and a native Maintenance Center for diagnostic sampling/export and numeric-history backup previews/merges. Existing Unicode, saved-profile startup, quota-ring and usage behavior remain covered.
+The current version is **0.9.0-alpha.19**, adding persistent update-check caching and rate-limit cooldown. Alpha.18 presets, maintenance and backup behavior remain covered.
+
+## Alpha.19 update-check throttling
+
+**230 local unit tests passed on Windows.** New regressions cover repeated/concurrent clicks, startup/restart cache reuse, the five-minute manual interval, 24-hour startup freshness, ETag/304 reuse, Retry-After/reset deadlines, increasing backoff, ordinary 403 classification, retained verified update metadata and invalid/linked cache rejection. Native fixtures verify a disabled retry-time button and re-enabling after expiry. Requests still omit credentials; downloads retain repository/origin/digest/checksum verification. A bundled-host fixture proves manual and startup checks reuse a persisted cooldown without an update network request. A point-in-time unauthenticated live metadata check returned HTTP 200; it does not establish the cause of the earlier screenshot or guarantee future availability.
 
 ## Alpha.18 maintenance and performance checks
 

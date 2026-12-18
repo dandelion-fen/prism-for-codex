@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm, mkdir, writeFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, mkdir, writeFile, symlink } from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import { compareVersions, parseVersion, selectRelease, downloadAsset, fetchReleaseList,
@@ -62,6 +62,65 @@ test('release check is bounded and sends no API credential or configurable relay
   await assert.rejects(fetchReleaseList({ fetchImpl: async () => new Response('denied', { status: 429 }) }), /频率/);
   await assert.rejects(fetchReleaseList({ fetchImpl: async () => new Response('{}', { headers: { 'content-length': '99999999' } }) }), /large/);
 });
+
+test('rate-limit classification honors server deadlines and distinguishes ordinary forbidden responses',async()=>{
+  const clock=Date.parse('2026-12-18T00:00:00Z');
+  const cases=[
+    {status:429,headers:{'retry-after':'900'},code:'rate-limit',deadline:clock+900000},
+    {status:403,headers:{'x-ratelimit-remaining':'0','x-ratelimit-reset':String(clock/1000+1800),'retry-after':'60'},code:'rate-limit',deadline:clock+1802000},
+    {status:403,body:'{"message":"API rate limit exceeded"}',code:'rate-limit',deadline:clock+60000},
+    {status:403,body:'forbidden',code:'forbidden',deadline:clock+300000},
+    {status:503,headers:{'retry-after':new Date(clock+1200000).toUTCString()},code:'service',deadline:clock+1200000},
+  ];
+  for(const item of cases)await assert.rejects(fetchReleaseList({now:()=>clock,fetchImpl:async()=>new Response(item.body||'denied',{status:item.status,headers:item.headers})}),e=>e.updateCode===item.code&&e.retryAt===item.deadline);
+});
+
+async function checkFixture(t){
+  const root=await mkdtemp(path.join(os.tmpdir(),'prism-check-cache-'));
+  t.after(()=>rm(root,{recursive:true,force:true}));
+  const dataDir=path.join(root,'data'),events=[];let clock=Date.parse('2026-12-18T00:00:00Z');
+  const options={root,dataDir,version:'1.0.0',uiPid:123,status:(...args)=>events.push(args),now:()=>clock};
+  return {root,dataDir,events,options,setClock:value=>{clock=value;},time:()=>clock};
+}
+test('successful checks cache across restart, suppress repeated clicks and revalidate ETags after the manual cooldown',async t=>{
+  const f=await checkFixture(t);let calls=0;
+  const fetchImpl=async(url,options)=>{calls++;assert(!('Authorization'in options.headers));assert.equal(url.includes('/releases?'),true);
+    if(calls===1)return new Response(JSON.stringify([release('1.1.0')]),{headers:{etag:'"first"'}});
+    assert.equal(options.headers['If-None-Match'],'"first"');return new Response(null,{status:304});};
+  const updater=createUpdater({...f.options,fetchImpl});await updater.check({automatic:true});
+  assert.equal(f.events.at(-1)[0],'update-available');
+  await Promise.all(Array.from({length:10},()=>updater.check()));assert.equal(calls,1);
+  const restarted=createUpdater({...f.options,fetchImpl});await restarted.check({automatic:true});await restarted.check();assert.equal(calls,1);
+  f.setClock(f.time()+300001);await restarted.check();assert.equal(calls,2);assert.equal(f.events.at(-1)[2].updateVersion,'1.1.0');
+  f.setClock(f.time()+3600000);await createUpdater({...f.options,fetchImpl}).check({automatic:true});assert.equal(calls,2);
+  const cache=JSON.parse(await readFile(path.join(f.dataDir,'update-check-v1.json'),'utf8'));
+  assert.equal(cache.etag,'"first"');assert.equal(cache.release.version,'1.1.0');assert(!('releases'in cache));
+  await createUpdater({...f.options,version:'1.1.0',fetchImpl}).check({automatic:true});assert.equal(f.events.at(-1)[0],'update-current');assert.equal(calls,2);
+  f.setClock(f.time()+86400001);await createUpdater({...f.options,fetchImpl}).check({automatic:true});assert.equal(calls,3);
+});
+test('rate-limit deadline survives restart; errors back off without erasing a verified cached update',async t=>{
+  const f=await checkFixture(t);let calls=0,mode='limit';
+  const fetchImpl=async()=>{calls++;return mode==='ok'?new Response(JSON.stringify([release('1.1.0')])):
+    new Response('denied',{status:429,headers:mode==='limit'?{'retry-after':'1200'}:{}});};
+  let updater=createUpdater({...f.options,fetchImpl});await updater.check();const deadline=f.events.at(-1)[2].updateRetryAt;
+  assert.equal(f.events.at(-1)[0],'update-cooldown');assert.equal(Date.parse(deadline),f.time()+1200000);
+  updater=createUpdater({...f.options,fetchImpl});await updater.check({automatic:true});await updater.check();assert.equal(calls,1);
+  f.setClock(Date.parse(deadline)-1);await updater.check();assert.equal(calls,1);
+  f.setClock(Date.parse(deadline));mode='ok';await updater.check();assert.equal(calls,2);assert.equal(f.events.at(-1)[0],'update-available');
+  f.setClock(f.time()+300001);mode='again';await updater.check();assert.equal(f.events.at(-1)[0],'update-available');assert.equal(f.events.at(-1)[2].updateVersion,'1.1.0');
+  for(let i=0;i<5;i++){f.setClock(Date.parse(f.events.at(-1)[2].updateRetryAt));await updater.check();}
+  assert.equal(Date.parse(f.events.at(-1)[2].updateRetryAt)-f.time(),1920000);
+  const before=calls;await createUpdater({...f.options,fetchImpl}).check();assert.equal(calls,before);
+});
+test('malformed or linked cache cannot supply an update or overwrite another local file',async t=>{
+  const f=await checkFixture(t);await mkdir(f.dataDir);const filename=path.join(f.dataDir,'update-check-v1.json');let calls=0;
+  const fetchImpl=async()=>{calls++;return new Response('[]');};
+  await writeFile(filename,JSON.stringify({schema:1,repository:UPDATE_REPOSITORY,checkedAt:f.time(),nextAllowedAt:f.time()+99999999,failures:0,lastError:'',etag:'"good"',release:{version:'2.0.0',url:'https://evil.test/'}}));
+  await createUpdater({...f.options,fetchImpl}).check({automatic:true});assert.equal(calls,1);assert.equal(f.events.at(-1)[0],'update-current');
+  await rm(filename);const outside=path.join(f.root,'outside.json');await writeFile(outside,'UNCHANGED');
+  try{await symlink(outside,filename);}catch(e){if(e.code==='EPERM')return;throw e;}
+  await createUpdater({...f.options,fetchImpl}).check();assert.equal(calls,2);assert.equal(await readFile(outside,'utf8'),'UNCHANGED');
+});
 test('checksum document must match both the exact portable filename and the GitHub archive digest', () => {
   const asset = { name: 'Prism-Standalone-1.0.0-win-x64.zip', sha256: 'a'.repeat(64) };
   verifyChecksum(asset.sha256 + '  ' + asset.name + '\r\n', asset);
@@ -109,8 +168,9 @@ test('checking never installs; prepared downloads are reused and invalidated whe
     documents.set(item.assets[0].browser_download_url, bytes); documents.set(item.assets[1].browser_download_url, checksum);
     return item;
   }
-  let releases = [candidate('0.9.0-alpha.9')];
+  let releases = [candidate('0.9.0-alpha.9')],clock=Date.parse('2026-12-18T00:00:00Z');
   const updater = createUpdater({ root, dataDir, version: '0.9.0-alpha.8', uiPid: 12345,
+    now:()=>clock,
     status: (...args) => events.push(args),
     fetchImpl: async url => new Response(url.includes('/releases?') ? JSON.stringify(releases) : documents.get(url)),
     worker: async (script, mode, filename) => { calls.push(mode); return { ok: true }; },
@@ -121,7 +181,7 @@ test('checking never installs; prepared downloads are reused and invalidated whe
   const prepared = await updater.prepare(); assert.equal(prepared.version, '0.9.0-alpha.9');
   assert.deepEqual(calls, ['Prepare']);
   assert.equal(await updater.prepare(), prepared); assert.deepEqual(calls, ['Prepare']);
-  releases = [candidate('0.9.0-alpha.10')]; await updater.check();
+  releases = [candidate('0.9.0-alpha.10')]; clock+=300001; await updater.check();
   const replacement = await updater.prepare();
   assert.equal(replacement.version, '0.9.0-alpha.10'); assert.notEqual(replacement.transaction, prepared.transaction);
   assert.deepEqual(calls, ['Prepare', 'Prepare']); // No Apply/Preflight without the explicit launch action.

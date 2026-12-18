@@ -1,8 +1,8 @@
 # Install Prism and Learn the Controls — Illustrated Guide
 
-> **Current: alpha.18.** Multiple API quota cards and the conditional remaining-quota ring are available; saved-account startup and Unicode names are fixed. [API setup](API-Quotas.md) · [Performance settings and slowdown diagnosis](Performance.md). Retained usage history, backups/recovery and automatic official prices remain available. Existing alpha.11 screenshots stay unchanged; download the [alpha.18 release](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.18).
+> **Current: alpha.19.** Multiple API quota cards and the conditional remaining-quota ring are available; saved-account startup and Unicode names are fixed. [API setup](API-Quotas.md) · [Performance settings and slowdown diagnosis](Performance.md). Retained usage history, backups/recovery and automatic official prices remain available. Existing alpha.11 screenshots stay unchanged; download the [alpha.19 release](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.19).
 
-**Prism 0.9.0-alpha.18 · Windows x64 preview · updated 2026-12-18.** Install Codex Desktop normally first; Prism includes its own runtime, loader and local usage collector. No separate Node installation or build command is required for the portable application.
+**Prism 0.9.0-alpha.19 · Windows x64 preview · updated 2026-12-18.** Install Codex Desktop normally first; Prism includes its own runtime, loader and local usage collector. No separate Node installation or build command is required for the portable application.
 
 This walkthrough uses ten owner-supplied screenshots. Web pages show lightweight previews; click any image for the unchanged PNG. The download-page picture still says alpha.10, while the statistics panel and native window identify alpha.11. Other unversioned crops show the supplied interface without asserting a build number. Usage, costs and saved-image counts describe the captured local state.
 
@@ -14,17 +14,17 @@ Chinese readers: [中文推广与安装图文教程](https://github.com/dandelio
 
 ## 1. Download the runnable Windows ZIP
 
-Open the [alpha.18 release](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.18), expand **Assets**, and select:
+Open the [alpha.19 release](https://github.com/dandelion-fen/prism-for-codex/releases/tag/v0.9.0-alpha.19), expand **Assets**, and select:
 
 ```text
-Prism-Standalone-0.9.0-alpha.18-win-x64.zip
+Prism-Standalone-0.9.0-alpha.19-win-x64.zip
 ```
 
 The matching `.sha256` file is available for verification. The **Source** ZIP and GitHub's automatic **Source code** downloads are source archives, rather than the runnable portable package.
 
 [![Project-page download entry highlighted by the owner](../images/install-download-entry-20261211-preview.webp)](../images/install-download-entry-20261211.png)
 
-*The red box identifies the download entry. This supplied page crop retains alpha.10 text; download the alpha.18 Windows x64 package linked above.*
+*The red box identifies the download entry. This supplied page crop retains alpha.10 text; download the alpha.19 Windows x64 package linked above.*
 
 ## 2. Extract the entire folder and open Prism.exe
 
@@ -45,7 +45,7 @@ If an older Prism is running, choose **退出 Prism** from its window or tray fi
 | Codex is running without a usable local connection | Save drafts, finish tasks and fully exit Codex; then click **连接 Codex**. |
 | An older Prism instance is running | Exit it completely, then open the new executable. |
 
-Check **0.9.0-alpha.18** in Prism, **已连接 Codex**, and working Prism controls in the Codex page. If the version is old, inspect desktop, Start-menu and pinned shortcuts as well as running instances. [Connection details and troubleshooting](Standalone.md).
+Check **0.9.0-alpha.19** in Prism, **已连接 Codex**, and working Prism controls in the Codex page. If the version is old, inspect desktop, Start-menu and pinned shortcuts as well as running instances. [Connection details and troubleshooting](Standalone.md).
 
 [![Prism alpha.11 control window connected to Codex](../images/windows-live-prism-control-center-alpha11-20261211-preview.webp)](../images/windows-live-prism-control-center-alpha11-20261211.png)
 

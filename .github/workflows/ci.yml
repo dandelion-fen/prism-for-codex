@@ -22,7 +22,7 @@ jobs:
       - name: Validate native dashboard layouts and state handling
         shell: pwsh
         run: |
-          $dashboard = Join-Path $PWD 'dist\Prism-Standalone-0.9.0-alpha.18-win-x64\Prism.exe'
+          $dashboard = Join-Path $PWD 'dist\Prism-Standalone-0.9.0-alpha.19-win-x64\Prism.exe'
           $pictures = Join-Path $PWD 'tests\artifacts\dashboard'
           $check = Start-Process -FilePath $dashboard -ArgumentList @('--render-preview', ('"' + $pictures + '"')) -Wait -PassThru -WindowStyle Hidden
           if ($check.ExitCode -ne 0) { throw 'Native dashboard validation failed.' }

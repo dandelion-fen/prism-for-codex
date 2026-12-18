@@ -2,7 +2,7 @@
 
 **Available from Prism 0.9.0-alpha.8 on Windows x64.**
 
-Prism checks its public [GitHub releases](https://github.com/dandelion-fen/prism-for-codex/releases) once after startup. Checking only reads release metadata. It does not download a program, install an update or restart Codex without your confirmation. The native window and tray menu also have a **Check for updates / 检查更新** entry.
+Prism checks its public [GitHub releases](https://github.com/dandelion-fen/prism-for-codex/releases) after startup. From **alpha.19**, a successful result is reused at startup for 24 hours, including across Prism restarts. Manual checks have a five-minute minimum interval and use ETag conditional requests when available. Checking only reads release metadata. It does not download a program, install an update or restart Codex without your confirmation. The native window and tray menu also have a **Check for updates / 检查更新** entry.
 
 A newly detected version also raises one tray notification per version during that run, subject to Windows notification settings. Clicking the notification opens Prism; it does not authorize installation.
 
@@ -30,7 +30,17 @@ Existing verified Codex connections can be reused for this first launch. Keep yo
 5. Prism checks all connected pages for recognized visible working/approval/input indicators. If a task is active, it keeps the prepared update and asks you to finish it before clicking again.
 6. After verification, Prism exits, restarts the installed Codex application, replaces its own portable folder in place and starts the new Prism. The new backend reconnects to Codex and acknowledges successful startup.
 
-Checking, download and error messages do not replace the connection state or Today token count. A failed check can be retried. Downloading or restarting updates does not change your API account, API relay configuration or keys.
+Checking, download and error messages do not replace the connection state or Today token count. A failed check can be retried after its cooldown. Downloading or restarting updates does not change your API account, API relay configuration or keys.
+
+## If GitHub limits a check
+
+**GitHub 请求频率受限** concerns the update metadata request. It does not indicate that your model API, Token collector or quota account was limited. A shared network/proxy can also contribute to GitHub's request budget; the message alone cannot establish which application caused it.
+
+Alpha.19 honors GitHub's **Retry-After** and exhausted-quota reset headers, saves the deadline locally and increases the delay after repeated rate-limit responses. Reopening Prism retains the wait. The button shows **可重试 HH:mm** and stays disabled until that time when there is no cached newer release. A known eligible cached update remains available; errors do not erase it. No retry loop runs in the background. After the deadline, use the button to retry; an ordinary HTTP 403 is reported as an access refusal rather than automatically called a rate limit.
+
+The fixed local **update-check-v1.json** contains request timing, ETag and the latest eligible public release metadata, without credentials or account data. Prism does not read GitHub CLI credentials or request a personal GitHub token. The check remains unauthenticated, so local throttling reduces unnecessary requests but cannot remove a server-side/network limit. You can also open the [release page](https://github.com/dandelion-fen/prism-for-codex/releases) to inspect/download a version manually.
+
+These waiting rules follow [GitHub's documented rate-limit handling](https://docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api). Checks still require the complete ZIP/checksum pair and the existing origin/hash checks.
 
 **The restart confirmation matters:** the activity check covers recognized visible host indicators. It cannot guarantee that hidden work is idle or that every draft/editor is saved. After confirmation, the worker first asks the verified Codex processes to close, then stops remaining processes from that exact installed package path if needed to complete the requested restart. It does not stop unrelated applications.
 

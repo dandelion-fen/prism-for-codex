@@ -56,7 +56,7 @@ namespace PrismStandalone {
     }
 
     public sealed class PrismWindow : Form {
-        public const string Version="0.9.0-alpha.18";
+        public const string Version="0.9.0-alpha.19";
         private static readonly Color Canvas=Color.FromArgb(15,18,26), Surface=Color.FromArgb(22,27,38),
             Border=Color.FromArgb(40,48,64), Ink=Color.FromArgb(234,239,249), Muted=Color.FromArgb(147,159,182),
             Accent=Color.FromArgb(155,171,255), Green=Color.FromArgb(112,218,180), Amber=Color.FromArgb(234,188,119);
@@ -85,7 +85,8 @@ namespace PrismStandalone {
         private int logOffset;
         private RectangleF toolsArea;
         private DateTime noticeUntil;
-        private string updateState="idle",updateVersion="",updateDetail="启动后会检查一次新版，下载和重启需要你的确认。",updateAck="";
+        private string updateState="idle",updateVersion="",updateDetail="启动后检查新版，24小时内复用成功结果；下载和重启需要你的确认。",updateAck="";
+        private DateTime updateRetryAt=DateTime.MinValue;
         private bool updateHandoff;
         private string updateNotified="";
         private readonly System.Windows.Forms.Timer noticeTimer=new System.Windows.Forms.Timer();
@@ -129,7 +130,11 @@ namespace PrismStandalone {
             tray.BalloonTipClicked+=delegate{Restore();};
             FormClosing+=delegate(object sender,FormClosingEventArgs e){if(!closing&&!preview){e.Cancel=true;Hide();}};
             Shown+=delegate{if(!preview)StartBackend();};
-            noticeTimer.Interval=1000;noticeTimer.Tick+=delegate{if(notice.Length>0&&DateTime.Now>noticeUntil){notice="";noticeTimer.Stop();Invalidate();}};
+            noticeTimer.Interval=1000;noticeTimer.Tick+=delegate{
+                if(notice.Length>0&&DateTime.Now>noticeUntil){notice="";Invalidate();}
+                if(updateRetryAt!=DateTime.MinValue&&DateTime.UtcNow>=updateRetryAt){updateRetryAt=DateTime.MinValue;UpdateControls();}
+                if(notice.Length==0&&(updateRetryAt==DateTime.MinValue||updateVersion.Length>0))noticeTimer.Stop();
+            };
             UpdateControls();
             string[] args=Environment.GetCommandLineArgs();int ackIndex=Array.IndexOf(args,"--update-ack");
             if(ackIndex>=0&&ackIndex+1<args.Length)updateAck=args[ackIndex+1];
@@ -169,8 +174,9 @@ namespace PrismStandalone {
             logButton.Text=showLog?"收起记录":"活动记录";logButton.Glyph=showLog?"up":"chevron";logButton.AccessibleName=logButton.Text;
             AccessibleDescription=TitleForState()+"。今日 Token "+(total.HasValue?total.Value.ToString("N0"):"尚未采集");
             tips.SetToolTip(connectButton,connectionDetail);LayoutActions();Invalidate();
-            bool updateBusy=updateState=="update-checking"||updateState=="update-downloading"||updateHandoff;
-            updateButton.Text=updateHandoff?"正在重启…":updateState=="update-downloading"?"下载校验中…":updateState=="update-checking"?"检查中…":updateVersion.Length>0?"更新至 "+updateVersion:"检查更新";
+            bool updateCooling=updateVersion.Length==0&&updateRetryAt>DateTime.UtcNow;
+            bool updateBusy=updateState=="update-checking"||updateState=="update-downloading"||updateHandoff||updateCooling;
+            updateButton.Text=updateHandoff?"正在重启…":updateState=="update-downloading"?"下载校验中…":updateState=="update-checking"?"检查中…":updateVersion.Length>0?"更新至 "+updateVersion:updateCooling?"可重试 "+updateRetryAt.ToLocalTime().ToString("HH:mm"):"检查更新";
             updateButton.AccessibleName=updateButton.Text;updateButton.Enabled=!updateBusy;
             updateButton.Primary=updateVersion.Length>0;tips.SetToolTip(updateButton,updateDetail);
             if(updateMenuItem!=null){updateMenuItem.Text=updateButton.Text;updateMenuItem.Enabled=updateButton.Enabled;}
@@ -273,12 +279,14 @@ namespace PrismStandalone {
             if(kind=="quota-mark"){object marker;if(value.TryGetValue("activeId",out marker)){var copy=new JavaScriptSerializer().Deserialize<QuotaConfig>(new JavaScriptSerializer().Serialize(quotaConfig));copy.ActiveId=Convert.ToString(marker);SaveQuotaConfig(copy);}return;}
             if(kind.StartsWith("update-",StringComparison.Ordinal)) {
                 updateState=kind;updateDetail=message;
+                DateTime retry;if(value.ContainsKey("updateRetryAt"))updateRetryAt=DateTime.TryParse(Convert.ToString(value["updateRetryAt"]),null,DateTimeStyles.RoundtripKind,out retry)?retry.ToUniversalTime():DateTime.MinValue;
+                if(updateRetryAt>DateTime.UtcNow&&updateVersion.Length==0)noticeTimer.Start();
                 if(value.ContainsKey("updateVersion"))updateVersion=Convert.ToString(value["updateVersion"]);
                 if(kind=="update-available"&&!preview&&updateVersion.Length>0&&updateNotified!=updateVersion){
                     updateNotified=updateVersion;tray.ShowBalloonTip(7000,"Prism 有新版本","发现 "+updateVersion+"。点击打开窗口，再选择更新并重启。",ToolTipIcon.Info);
                 }
                 if(kind=="update-current")updateVersion="";
-                if(kind=="update-available"||kind=="update-error"||kind=="update-current"||kind=="update-checking"||kind=="update-downloading")ShowNotice(message);
+                if(kind=="update-available"||kind=="update-error"||kind=="update-current"||kind=="update-cooldown"||kind=="update-checking"||kind=="update-downloading")ShowNotice(message);
                 if(kind=="update-restarting"){updateHandoff=true;UpdateControls();if(!preview)BeginInvoke((MethodInvoker)delegate{Exit();});}
             }
             else if(kind=="usage") {total=Count(value,"todayTokens");input=Count(value,"inputTokens");output=Count(value,"outputTokens");
@@ -349,6 +357,9 @@ namespace PrismStandalone {
             if(connectButton.Enabled||pauseButton.Enabled)throw new Exception("Update must not race native connect/pause commands.");
             ApplyEvent(new Dictionary<string,object>{{"kind","update-error"},{"message","示例更新失败，旧版保留"}});
             if(!updateButton.Enabled||connectionState!="connected")throw new Exception("Update retry state is inconsistent.");
+            ApplyEvent(new Dictionary<string,object>{{"kind","update-cooldown"},{"message","示例限流：等待指定时间"},{"updateVersion",""},{"updateRetryAt",DateTime.UtcNow.AddMinutes(5).ToString("o")}});
+            if(updateButton.Enabled||!updateButton.Text.StartsWith("可重试 ")||connectionState!="connected")throw new Exception("Update cooldown state is inconsistent.");
+            updateRetryAt=DateTime.UtcNow.AddSeconds(-1);UpdateControls();if(!updateButton.Enabled)throw new Exception("Expired update cooldown did not unlock.");
             ApplyEvent(new Dictionary<string,object>{{"kind","update-current"},{"message","示例：已是最新版"}});
         }
         [STAThread]public static void Main(string[] args) {

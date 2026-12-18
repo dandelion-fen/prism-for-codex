@@ -1,8 +1,9 @@
 // User-initiated Prism releases updater. Added 2026-12-10, GPL-3.0-only.
 import path from 'node:path';
-import { mkdir, open, readFile, writeFile, copyFile, lstat, rename } from 'node:fs/promises';
+import { mkdir, open, readFile, writeFile, copyFile, lstat, rename, rm } from 'node:fs/promises';
 import { createHash, randomUUID } from 'node:crypto';
 import { spawn } from 'node:child_process';
+import { safeLocalPath } from './usage-store.js';
 
 export const UPDATE_REPOSITORY = 'dandelion-fen/prism-for-codex';
 export const RELEASES_API = 'https://api.github.com/repos/' + UPDATE_REPOSITORY + '/releases?per_page=100';
@@ -76,15 +77,68 @@ async function limitedBody(response, maximum, onChunk) {
   }
   return bytes;
 }
-export async function fetchReleaseList({ fetchImpl = fetch, signal } = {}) {
+const MIN_CHECK = 5 * 60 * 1000, AUTO_CHECK = 24 * 60 * 60 * 1000;
+const validEtag = value => typeof value === 'string' && value.length <= 512 && /^(?:W\/)?"[\x21\x23-\x7e]*"$/.test(value);
+function serverRetry(response, now) {
+  const retry=response.headers.get('retry-after'), reset=response.headers.get('x-ratelimit-reset');
+  const seconds=retry!==null&&/^\d+$/.test(retry.trim())?Number(retry)*1000:NaN;
+  const date=retry!==null&&!Number.isFinite(seconds)?Date.parse(retry):NaN;
+  const epoch=response.headers.get('x-ratelimit-remaining')==='0'&&reset!==null&&/^\d+$/.test(reset)?Number(reset)*1000+2000:NaN;
+  return Math.max(now,...[now+seconds,date,epoch].filter(n=>Number.isSafeInteger(n)&&n<=8640000000000000));
+}
+export async function fetchReleaseList({ fetchImpl = fetch, signal, etag = '', metadata = false, now = Date.now, failures = 0 } = {}) {
+  const headers={ Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'Prism-for-Codex-updater' };
+  if(metadata&&validEtag(etag))headers['If-None-Match']=etag;
   const response = await fetchImpl(RELEASES_API, {
-    headers: { Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', 'User-Agent': 'Prism-for-Codex-updater' },
+    headers,
     redirect: 'error', credentials: 'omit', signal: AbortSignal.any([signal || new AbortController().signal, AbortSignal.timeout(15000)]),
   });
-  if (!response.ok) throw new Error(response.status === 403 || response.status === 429 ? 'GitHub 请求频率受限，请稍后再检查。' : 'GitHub 更新服务暂时不可用。');
+  const checkedAt=now(), retryAt=serverRetry(response,checkedAt), responseEtag=response.headers.get('etag');
+  if(response.status===304){
+    if(!metadata||!validEtag(etag))throw Error('GitHub 返回无可用缓存的更新结果。');
+    return {notModified:true,etag:validEtag(responseEtag)?responseEtag:etag,retryAt};
+  }
+  if (!response.ok) {
+    let rateLimited=response.status===429||(response.status===403&&(response.headers.get('x-ratelimit-remaining')==='0'||response.headers.has('retry-after')));
+    if(response.status===403&&!rateLimited)try{const chunks=[];await limitedBody(response,8192,c=>chunks.push(Buffer.from(c)));rateLimited=/rate.?limit|abuse detection/i.test(Buffer.concat(chunks).toString('utf8'));}catch{}
+    else await response.body?.cancel();
+    const error=new Error(rateLimited?'GitHub 请求频率受限。':response.status===403?'GitHub 拒绝了更新检查。':'GitHub 更新服务暂时不可用。');
+    error.updateCode=rateLimited?'rate-limit':response.status===403?'forbidden':'service';
+    error.retryAt=Math.max(retryAt,checkedAt+(rateLimited?Math.min(60*60*1000,60000*2**Math.min(failures,6)):MIN_CHECK));
+    throw error;
+  }
   const chunks = [];
   await limitedBody(response, 4 * 1024 * 1024, chunk => chunks.push(Buffer.from(chunk)));
-  return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  const releases=JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  return metadata?{releases,etag:validEtag(responseEtag)?responseEtag:'',retryAt,notModified:false}:releases;
+}
+
+// Persist only the latest eligible public release and request timing, never a
+// GitHub token, relay configuration, raw response body or account information.
+function checkedRelease(value) {
+  if(!value)return null;
+  if(!parseVersion(value.version))throw Error('update-cache');
+  const item={tag_name:'v'+value.version,published_at:'2000-01-01T00:00:00Z',html_url:value.url,
+    assets:[value.archive,value.checksum].map(a=>({name:a?.name,size:a?.size,state:'uploaded',digest:'sha256:'+a?.sha256,browser_download_url:a?.url}))};
+  const result=selectRelease([item],'0.0.0');if(!result)throw Error('update-cache');return result;
+}
+function emptyCheck(){return {schema:1,repository:UPDATE_REPOSITORY,checkedAt:0,nextAllowedAt:0,failures:0,lastError:'',etag:'',release:null};}
+async function loadCheck(filename,now){
+  try{
+    await safeLocalPath(filename);const info=await lstat(filename);if(!info.isFile()||info.size>16384)throw Error('update-cache');
+    const v=JSON.parse(await readFile(filename,'utf8'));
+    if(v.schema!==1||v.repository!==UPDATE_REPOSITORY||![v.checkedAt,v.nextAllowedAt].every(n=>Number.isSafeInteger(n)&&n>=0)||v.checkedAt>now+300000||v.nextAllowedAt>8640000000000000||
+      !Number.isInteger(v.failures)||v.failures<0||v.failures>10||!['','rate-limit','forbidden','service'].includes(v.lastError)||!(v.etag===''||validEtag(v.etag)))throw Error('update-cache');
+    return {...emptyCheck(),checkedAt:v.checkedAt,nextAllowedAt:v.nextAllowedAt,failures:v.failures,lastError:v.lastError,etag:v.etag,release:checkedRelease(v.release)};
+  }catch{return emptyCheck();}
+}
+async function saveCheck(filename,value){
+  let temp;
+  try{await mkdir(path.dirname(filename),{recursive:true});await safeLocalPath(path.dirname(filename));
+    try{await safeLocalPath(filename);}catch(e){if(e.code!=='ENOENT')throw e;}
+    temp=filename+'.'+randomUUID()+'.tmp';await writeFile(temp,JSON.stringify(value),{flag:'wx'});await rename(temp,filename);
+  }catch{/* In-memory cooldown still applies if local storage is unavailable. */}
+  finally{if(temp)await rm(temp,{force:true}).catch(()=>{});}
 }
 export async function downloadAsset(asset, filename, { fetchImpl = fetch, signal, progress = () => {} } = {}) {
   if (!allowedDownloadURL(asset.url, true)) throw new Error('Invalid update asset origin.');
@@ -146,20 +200,41 @@ function runWorker(script, mode, plan, signal) {
     });
   });
 }
-export function createUpdater({ root, dataDir, version, uiPid, status, fetchImpl = fetch, worker = runWorker, signal } = {}) {
-  let candidate = null, checking = false, installing = false, prepared = null;
+export function createUpdater({ root, dataDir, version, uiPid, status, fetchImpl = fetch, worker = runWorker, signal, now = Date.now } = {}) {
+  let candidate = null, checking = false, installing = false, prepared = null, checkState;
+  const checkFile=path.join(dataDir,'update-check-v1.json');
+  function choose(release){const next=release&&compareVersions(release.version,version)>0?release:null;
+    if(candidate?.version!==next?.version||candidate?.archive.sha256!==next?.archive.sha256)prepared=null;candidate=next;
+  }
+  function report(cached=false){
+    const until=checkState.nextAllowedAt>now()?new Date(checkState.nextAllowedAt).toISOString():'';
+    const details={updateVersion:candidate?.version||'',updateRetryAt:until};
+    if(checkState.lastError){
+      const reason=checkState.lastError==='rate-limit'?'GitHub 请求频率受限':checkState.lastError==='forbidden'?'GitHub 拒绝了更新检查':'GitHub 更新检查暂未完成';
+      const wait=until?'，请在 '+new Date(until).toLocaleString('zh-CN',{hour12:false})+' 后重试':'';
+      status(candidate?'update-available':'update-cooldown',reason+wait+'；'+(candidate?'保留已缓存的 Prism '+candidate.version+' 更新。':'Prism 连接与用量不受影响。'),details);
+    }else{
+      const prefix=cached?'使用 '+new Date(checkState.checkedAt).toLocaleString('zh-CN',{hour12:false})+' 的检查结果：':'';
+      status(candidate?'update-available':'update-current',prefix+(candidate?'发现 Prism '+candidate.version+'，点击“更新并重启”安装。':'未发现比当前版本（'+version+'）更新的完整发布。'),details);
+    }
+  }
   return {
-    async check() {
+    async check({automatic=false}={}) {
       if (checking || installing) return;
       checking = true; status('update-checking', '正在检查 Prism 新版本…');
       try {
-        const next = selectRelease(await fetchReleaseList({ fetchImpl, signal }), version);
-        if (candidate?.version !== next?.version || candidate?.archive.sha256 !== next?.archive.sha256) prepared = null;
-        candidate = next;
-        status(candidate ? 'update-available' : 'update-current',
-          candidate ? '发现 Prism ' + candidate.version + '，点击“更新并重启”安装。' : 'Prism 已是最新可用版本（' + version + '）。',
-          { updateVersion: candidate?.version || '' });
-      } catch (error) { status('update-error', error.message?.startsWith('GitHub ') ? error.message : '检查更新失败，请检查网络后重试。'); }
+        checkState ||= await loadCheck(checkFile,now());choose(checkState.release);
+        if(now()<checkState.nextAllowedAt||(automatic&&!checkState.lastError&&checkState.checkedAt&&now()-checkState.checkedAt<AUTO_CHECK)){report(true);return;}
+        const result=await fetchReleaseList({fetchImpl,signal,etag:checkState.etag,metadata:true,now,failures:checkState.failures});
+        const latest=result.notModified?checkState.release:selectRelease(result.releases,'0.0.0');
+        choose(latest);
+        checkState={...emptyCheck(),checkedAt:now(),nextAllowedAt:Math.max(now()+MIN_CHECK,result.retryAt),etag:result.etag,release:latest};
+        await saveCheck(checkFile,checkState);report(result.notModified);
+      } catch (error) {
+        checkState ||= emptyCheck();
+        checkState={...checkState,nextAllowedAt:Math.max(now()+MIN_CHECK,error.retryAt||0),failures:Math.min(10,checkState.failures+1),lastError:error.updateCode||'service'};
+        await saveCheck(checkFile,checkState);report(true);
+      }
       finally { checking = false; }
     },
     async prepare() {
